@@ -197,9 +197,12 @@
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="testEnglishAudio()" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900 transition">
-            Testar Áudio 🔊
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="testGenderAudio('female')" class="px-2.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold hover:bg-pink-700 transition">
+            ♀ Voz Feminina
+          </button>
+          <button onclick="testGenderAudio('male')" class="px-2.5 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900 transition">
+            ♂ Voz Masculina
           </button>
           <button onclick="openVoiceHelpModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100 transition">
             Ativar Offline
@@ -254,8 +257,13 @@
 
             <!-- Synchronized Subtitle Overlay -->
             <div class="bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent pt-6 pb-4 px-4 sm:px-8 text-center">
-              <div id="video-speaker" class="inline-block px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold mb-1.5 border border-blue-400/30">
-                Mrs. Miller (Sra. Miller)
+              <div class="flex items-center justify-center gap-2 mb-1.5">
+                <span id="video-speaker" class="inline-block px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold border border-blue-400/30">
+                  Mrs. Miller (Sra. Miller)
+                </span>
+                <span id="video-gender-badge" class="inline-block px-2 py-0.5 rounded-full bg-pink-600/90 text-white text-[10px] font-bold">
+                  ♀ Female
+                </span>
               </div>
               <div id="video-sub-us" class="text-white text-lg sm:text-2xl font-extrabold tracking-tight drop-shadow">
                 Good morning, Mr. Davis.
@@ -468,11 +476,20 @@
 
                 <!-- Results Boxes -->
                 <div class="space-y-2.5 pt-2">
+                  <!-- Gender Selector for Studio Output -->
+                  <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+                    <span class="font-semibold text-slate-600 dark:text-slate-300">Timbre da Voz no Estúdio:</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="setStudioGender('female')" id="studio-gender-female" class="px-2.5 py-1 rounded-lg font-bold bg-pink-600 text-white transition">♀ Feminina</button>
+                      <button onclick="setStudioGender('male')" id="studio-gender-male" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">♂ Masculina</button>
+                    </div>
+                  </div>
+
                   <!-- American English -->
                   <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                     <div class="flex items-center justify-between mb-1">
                       <span class="text-[11px] font-bold uppercase tracking-wider text-navy dark:text-blue-400">🇺🇸 American English (US)</span>
-                      <button onclick="speakText(document.getElementById('res-us').innerText, 'en-US')" class="text-xs px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 font-bold hover:bg-navy hover:text-white transition">🔊 Ouvir (US)</button>
+                      <button onclick="speakText(document.getElementById('res-us').innerText, 'en-US', null, state.studioGender)" class="text-xs px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 font-bold hover:bg-navy hover:text-white transition">🔊 Ouvir (US)</button>
                     </div>
                     <p id="res-us" class="text-base font-bold text-slate-900 dark:text-white">Hello, it is very nice to meet you!</p>
                     <p id="res-ipa" class="text-xs font-mono text-slate-500 mt-0.5">/həˈloʊ, ɪt ɪz ˈvɛri naɪs tu miːt juː/</p>
@@ -482,7 +499,7 @@
                   <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                     <div class="flex items-center justify-between mb-1">
                       <span class="text-[11px] font-bold uppercase tracking-wider text-crimson dark:text-red-400">🇬🇧 British English (UK)</span>
-                      <button onclick="speakText(document.getElementById('res-uk').innerText, 'en-GB')" class="text-xs px-2.5 py-0.5 rounded-lg bg-red-50 dark:bg-red-950 text-crimson dark:text-red-300 font-bold hover:bg-crimson hover:text-white transition">🔊 Ouvir (UK)</button>
+                      <button onclick="speakText(document.getElementById('res-uk').innerText, 'en-GB', null, state.studioGender)" class="text-xs px-2.5 py-0.5 rounded-lg bg-red-50 dark:bg-red-950 text-crimson dark:text-red-300 font-bold hover:bg-crimson hover:text-white transition">🔊 Ouvir (UK)</button>
                     </div>
                     <p id="res-uk" class="text-base font-bold text-slate-900 dark:text-white">Hello, it is very nice to meet you!</p>
                   </div>
@@ -491,7 +508,7 @@
                   <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                     <div class="flex items-center justify-between mb-1">
                       <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldBrand">🇧🇷 Português (Tradução)</span>
-                      <button onclick="speakText(document.getElementById('res-pt').innerText, 'pt-BR')" class="text-xs px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand font-bold hover:bg-emeraldBrand hover:text-white transition">🔊 Ouvir (PT)</button>
+                      <button onclick="speakText(document.getElementById('res-pt').innerText, 'pt-BR', null, state.studioGender)" class="text-xs px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand font-bold hover:bg-emeraldBrand hover:text-white transition">🔊 Ouvir (PT)</button>
                     </div>
                     <p id="res-pt" class="text-sm font-medium text-slate-800 dark:text-slate-200">Olá, é um grande prazer conhecê-lo!</p>
                   </div>
@@ -557,6 +574,14 @@
           <span id="modal-voice-status" class="font-bold text-emeraldBrand text-right">Verificando...</span>
         </div>
         <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">♀ Voz Feminina (US / UK):</span>
+          <span id="modal-female-voice" class="font-mono text-pink-600 dark:text-pink-400 text-right">Detectando...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">♂ Voz Masculina (US / UK):</span>
+          <span id="modal-male-voice" class="font-mono text-navy dark:text-blue-400 text-right">Detectando...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
           <span class="font-semibold text-slate-600 dark:text-slate-300">Vozes em Inglês Detectadas:</span>
           <span id="modal-voice-list" class="font-mono text-slate-700 dark:text-slate-200 text-right">Nenhuma</span>
         </div>
@@ -565,9 +590,14 @@
             <input type="checkbox" id="force-online-tts" onchange="toggleForceOnlineTTS(this.checked)" class="accent-navy rounded" />
             <span>Forçar Áudio Online (Nuvem)</span>
           </label>
-          <button onclick="testEnglishAudio()" class="px-3 py-1.5 rounded-lg bg-navy text-white font-bold hover:bg-blue-900 transition">
-            ▶ Testar Pronúncia
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="testGenderAudio('female')" class="px-2.5 py-1.5 rounded-lg bg-pink-600 text-white font-bold hover:bg-pink-700 transition">
+              ♀ Testar Feminina
+            </button>
+            <button onclick="testGenderAudio('male')" class="px-2.5 py-1.5 rounded-lg bg-navy text-white font-bold hover:bg-blue-900 transition">
+              ♂ Testar Masculina
+            </button>
+          </div>
         </div>
       </div>
 
@@ -600,370 +630,7 @@
 
   <script>
     // =========================================================================
-    // 1. AMERICAN (US) <-> BRITISH (UK) SPELLING & LEXICON CONVERTER
-    // =========================================================================
-    const US_TO_UK_MAP = {
-      'color': 'colour', 'colors': 'colours', 'favorite': 'favourite', 'honor': 'honour',
-      'center': 'centre', 'theater': 'theatre', 'meter': 'metre', 'meters': 'metres',
-      'kilometer': 'kilometre', 'traveling': 'travelling', 'canceled': 'cancelled',
-      'program': 'programme', 'check': 'cheque', 'catalog': 'catalogue', 'dialog': 'dialogue',
-      'practice': 'practise', 'license': 'licence', 'defense': 'defence', 'offense': 'offence',
-      'gray': 'grey', 'mom': 'mum', 'apartment': 'flat', 'elevator': 'lift',
-      'subway': 'underground', 'truck': 'lorry', 'vacation': 'holiday', 'fall': 'autumn',
-      'cookie': 'biscuit', 'cookies': 'biscuits', 'french fries': 'chips', 'sneakers': 'trainers',
-      'sweater': 'jumper', 'pants': 'trousers', 'cell phone': 'mobile phone',
-      'Mr.': 'Mr', 'Mrs.': 'Mrs', 'Ms.': 'Ms', 'Dr.': 'Dr', 'St.': 'St'
-    };
-
-    function toBritishEnglish(text) {
-      if (!text) return '';
-      let res = text;
-      for (const [us, uk] of Object.entries(US_TO_UK_MAP)) {
-        const escaped = us.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`\\b${escaped}(?=\\b|\\s|,|\\?|!|$)`, 'g');
-        res = res.replace(regex, uk);
-        // Capitalized version
-        const capUs = us.charAt(0).toUpperCase() + us.slice(1);
-        const capUk = uk.charAt(0).toUpperCase() + uk.slice(1);
-        const capRegex = new RegExp(`\\b${capUs.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\b|\\s|,|\\?|!|$)`, 'g');
-        res = res.replace(capRegex, capUk);
-      }
-      return res;
-    }
-
-    // =========================================================================
-    // 2. COMPLETE 30-LESSON CURRICULUM DATA (USA Everyday Contexts)
-    // =========================================================================
-    const FULL_INDEX = [
-      { id: 1, en: 'Good Morning!', ipa: '/ɡʊd ˈmɔːrnɪŋ/', pt: 'Bom dia!' },
-      { id: 2, en: 'How Are You?', ipa: '/haʊ ɑːr juː/', pt: 'Como vai você?' },
-      { id: 3, en: 'What Is This?', ipa: '/wʌt ɪz ðɪs/', pt: 'O que é isso?' },
-      { id: 4, en: 'Where Are You Going?', ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/', pt: 'Para onde você vai?' },
-      { id: 5, en: 'Who Is the Teacher?', ipa: '/huː ɪz ðə ˈtiːtʃər/', pt: 'Quem é o professor?' },
-      { id: 6, en: 'How Many Students?', ipa: '/haʊ ˈmɛni ˈstuːdənts/', pt: 'Quantos alunos?' },
-      { id: 7, en: 'The School Is Really Big', ipa: '/ðə skuːl ɪz ˈriːəli bɪɡ/', pt: 'A escola é realmente grande' },
-      { id: 8, en: 'Almost the Same', ipa: '/ˈɔːlmoʊst ðə seɪm/', pt: 'Quase igual' },
-      { id: 9, en: 'Introductions', ipa: '/ˌɪntrəˈdʌkʃənz/', pt: 'Apresentações' },
-      { id: 10, en: 'How Long Have You Studied?', ipa: '/haʊ lɔːŋ hæv juː ˈstʌdid/', pt: 'Por quanto tempo você estudou?' },
-      { id: 11, en: 'How Many Times a Week?', ipa: '/haʊ ˈmɛni taɪmz ə wiːk/', pt: 'Quantas vezes por semana?' },
-      { id: 12, en: 'Sing English Songs', ipa: '/sɪŋ ˈɪŋɡlɪʃ sɔːŋz/', pt: 'Cante músicas em inglês' },
-      { id: 13, en: 'What Date Is the Day After Tomorrow?', ipa: '/wʌt deɪt ɪz ðə deɪ ˈæftər təˈmɔːroʊ/', pt: 'Que dia será depois de amanhã?' },
-      { id: 14, en: 'At Your Convenience', ipa: '/æt jʊr kənˈviːniəns/', pt: 'De acordo com a sua conveniência' },
-      { id: 15, en: 'Do You Like Drawing?', ipa: '/duː juː laɪk ˈdrɔːɪŋ/', pt: 'Você gosta de desenhar?' },
-      { id: 16, en: 'Where Can We Buy Them?', ipa: '/wɛr kæn wiː baɪ ðɛm/', pt: 'Onde podemos comprá-los?' },
-      { id: 17, en: 'How Much Is Each One?', ipa: '/haʊ mʌtʃ ɪz iːtʃ wʌn/', pt: 'Quanto custa cada um?' },
-      { id: 18, en: 'Running Out of Time', ipa: '/ˈrʌnɪŋ aʊt əv taɪm/', pt: 'Não dá mais tempo' },
-      { id: 19, en: 'Sorry to Keep You Waiting', ipa: '/ˈsɑːri tu kiːp juː ˈweɪtɪŋ/', pt: 'Desculpe por deixá-los esperando' },
-      { id: 20, en: 'Give It a Try', ipa: '/ɡɪv ɪt ə traɪ/', pt: 'Tente por favor' },
-      { id: 21, en: 'Making a Phone Call', ipa: '/ˈmeɪkɪŋ ə foʊn kɔːl/', pt: 'Dar um telefonema' },
-      { id: 22, en: 'Waiting for His Call Back', ipa: '/ˈweɪtɪŋ fɔːr hɪz kɔːl bæk/', pt: 'Esperando que ele retorne o telefonema' },
-      { id: 23, en: "Why Can't I Get Through?", ipa: '/waɪ kænt aɪ ɡɛt θruː/', pt: 'Por que não consigo fazer a ligação?' },
-      { id: 24, en: 'There Are Six People in My Family', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/', pt: 'Há seis pessoas na minha família' },
-      { id: 25, en: 'Come Visit My House', ipa: '/kʌm ˈvɪzɪt maɪ haʊs/', pt: 'Venha à minha casa' },
-      { id: 26, en: 'Getting Lost', ipa: '/ˈɡɛtɪŋ lɔːst/', pt: 'Estar perdido' },
-      { id: 27, en: 'How Do I Get There?', ipa: '/haʊ duː aɪ ɡɛt ðɛr/', pt: 'Como eu chego até lá?' },
-      { id: 28, en: 'Buying Clothes', ipa: '/ˈbaɪɪŋ kloʊðz/', pt: 'Comprando roupas' },
-      { id: 29, en: 'Going to the Beach', ipa: '/ˈɡoʊɪŋ tu ðə biːtʃ/', pt: 'Indo para a praia' },
-      { id: 30, en: 'How Old Are Your Kids?', ipa: '/haʊ oʊld ɑːr jʊr kɪdz/', pt: 'Quantos anos têm os seus filhos?' }
-    ];
-
-    const LESSONS_DATA = [
-      {
-        id: 1,
-        en: 'Good Morning!',
-        ipa: '/ɡʊd ˈmɔːrnɪŋ/',
-        pt: 'Bom dia!',
-        sceneType: 'morning_bike',
-        dialogue: [
-          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'Good morning, Mr. Davis.', ipa: '/ɡʊd ˈmɔːrnɪŋ, ˈmɪstər ˈdeɪvɪs/', approx: 'Gúd mór-nin, Mís-târ Dêi-vis.', pt: 'Bom dia, Sr. Davis.' },
-          { speaker: 'Mr. Davis (Sr. Davis)', en: 'Morning, Mrs. Miller, good morning.', ipa: '/ˈmɔːrnɪŋ, ˈmɪsɪz ˈmɪlər, ɡʊd ˈmɔːrnɪŋ/', approx: 'Mór-nin, Mí-siz Mí-lâr, gúd mór-nin.', pt: 'Bom dia, Sra. Miller, bom dia.' },
-          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'How are you?', ipa: '/haʊ ɑːr juː/', approx: 'Ráu ár iú?', pt: 'Como está?' },
-          { speaker: 'Mr. Davis (Sr. Davis)', en: 'I am very well, thank you.', ipa: '/aɪ æm ˈvɛri wɛl, θæŋk juː/', approx: 'Ai ém vé-ri uél, thénk iú.', pt: 'Eu estou muito bem, obrigado.' },
-          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'How is Mrs. Davis?', ipa: '/haʊ ɪz ˈmɪsɪz ˈdeɪvɪs/', approx: 'Ráu iz Mí-siz Dêi-vis?', pt: 'Como está a Sra. Davis?' },
-          { speaker: 'Mr. Davis (Sr. Davis)', en: 'She is very well, thank you.', ipa: '/ʃiː ɪz ˈvɛri wɛl, θæŋk juː/', approx: 'Xí iz vé-ri uél, thénk iú.', pt: 'Ela está muito bem, obrigado.' }
-        ],
-        vocab: [
-          { word: 'Mr.', ipa: '/ˈmɪstər/', approx: 'Mís-târ', pos: 'título / subst.', pt: 'Senhor (Sr.)', syllables: 'Mis·ter (2 sílabas)', exEn: 'Good morning, Mr. Davis.', exPt: 'Bom dia, Sr. Davis.' },
-          { word: 'Mrs.', ipa: '/ˈmɪsɪz/', approx: 'Mí-siz', pos: 'título / subst.', pt: 'Senhora (Sra.)', syllables: 'Mis·tress (2 sílabas)', exEn: 'Mrs. Miller is very well.', exPt: 'A Sra. Miller está muito bem.' },
-          { word: 'morning', ipa: '/ˈmɔːrnɪŋ/', approx: 'mór-nin', pos: 'substantivo', pt: 'manhã; bom dia', syllables: 'morn·ing (2 sílabas)', exEn: 'Good morning, Emily!', exPt: 'Bom dia, Emily!' },
-          { word: 'very well', ipa: '/ˈvɛri wɛl/', approx: 'vé-ri uél', pos: 'locução adv.', pt: 'muito bem', syllables: 'ver·y well', exEn: 'I am very well today.', exPt: 'Eu estou muito bem hoje.' },
-          { word: 'thank you', ipa: '/θæŋk juː/', approx: 'thénk iú', pos: 'expressão', pt: 'obrigado(a)', syllables: 'thank you', exEn: 'Thank you very much.', exPt: 'Muito obrigado(a).' }
-        ],
-        practice: [
-          { speaker: 'David Brown', en: 'Good morning, Emily.', ipa: '/ɡʊd ˈmɔːrnɪŋ, ˈɛməli/', pt: 'Bom dia, Emily.' },
-          { speaker: 'Emily Wilson', en: 'Morning, David, good morning.', ipa: '/ˈmɔːrnɪŋ, ˈdeɪvɪd, ɡʊd ˈmɔːrnɪŋ/', pt: 'Bom dia, David, bom dia.' },
-          { speaker: 'David Brown', en: 'How are you?', ipa: '/haʊ ɑːr juː/', pt: 'Como vai?' },
-          { speaker: 'Emily Wilson', en: 'I am very well, thank you.', ipa: '/aɪ æm ˈvɛri wɛl, θæŋk juː/', pt: 'Eu estou muito bem, obrigada.' }
-        ],
-        quiz: [
-          { q: 'Como se diz "Bom dia, Sr. Davis" em inglês?', opts: ['Good morning, Mr. Davis.', 'Thank you, Mrs. Miller.', 'How is Mrs. Davis?'], ans: 0 },
-          { q: 'Qual é a resposta correta para "How are you?"?', opts: ['She is Mrs. Miller.', 'I am very well, thank you.', 'Good morning!'], ans: 1 }
-        ]
-      },
-      {
-        id: 2,
-        en: 'How Are You?',
-        ipa: '/haʊ ɑːr juː/',
-        pt: 'Como vai você?',
-        sceneType: 'street_chat',
-        dialogue: [
-          { speaker: 'Mr. Davis (Sr. Davis)', en: 'Hello, Mr. Miller. How are you?', ipa: '/həˈloʊ, ˈmɪstər ˈmɪlər. haʊ ɑːr juː/', approx: 'Rê-lôu, Mís-târ Mí-lâr. Ráu ár iú?', pt: 'Olá, Sr. Miller. Como vai você?' },
-          { speaker: 'Mr. Miller (Sr. Miller)', en: 'Hello, Mr. Davis. Are you busy?', ipa: '/həˈloʊ, ˈmɪstər ˈdeɪvɪs. ɑːr juː ˈbɪzi/', approx: 'Rê-lôu, Mís-târ Dêi-vis. Ár iú bí-zi?', pt: 'Olá, Sr. Davis. Você está ocupado?' },
-          { speaker: 'Mr. Davis (Sr. Davis)', en: 'I am very busy. And you?', ipa: '/aɪ æm ˈvɛri ˈbɪzi. ænd juː/', approx: 'Ai ém vé-ri bí-zi. Énd iú?', pt: 'Estou muito ocupado. E você?' },
-          { speaker: 'Mr. Miller (Sr. Miller)', en: 'I am not busy. Neither of us is too busy.', ipa: '/aɪ æm nɑːt ˈbɪzi. ˈniːðər əv ʌs ɪz tuː ˈbɪzi/', approx: 'Ai ém nót bí-zi. Ní-dhâr óv âs iz tú bí-zi.', pt: 'Não estou ocupado. Nenhum de nós está ocupado demais.' }
-        ],
-        vocab: [
-          { word: 'busy', ipa: '/ˈbɪzi/', approx: 'bí-zi', pos: 'adjetivo', pt: 'ocupado(a), atarefado(a)', syllables: 'bus·y (2 sílabas)', exEn: 'I am very busy today.', exPt: 'Estou muito ocupado hoje.' },
-          { word: 'not', ipa: '/nɑːt/', approx: 'nót', pos: 'advérbio', pt: 'não (negação)', syllables: 'not (1 sílaba)', exEn: 'She is not busy.', exPt: 'Ela não está ocupada.' },
-          { word: 'too', ipa: '/tuː/', approx: 'tú', pos: 'advérbio', pt: 'também; demais', syllables: 'too (1 sílaba)', exEn: 'He is busy too.', exPt: 'Ele também está ocupado.' },
-          { word: 'we / us', ipa: '/wiː / ʌs/', approx: 'uí / âs', pos: 'pronome', pt: 'nós', syllables: 'we / us', exEn: 'We are all very well.', exPt: 'Nós estamos todos muito bem.' }
-        ],
-        practice: [
-          { speaker: 'Mrs. Davis', en: 'Hello, Mr. Miller. Are you busy?', ipa: '/həˈloʊ, ˈmɪstər ˈmɪlər. ɑːr juː ˈbɪzi/', pt: 'Olá, Sr. Miller. Você está ocupado?' },
-          { speaker: 'Mr. Miller', en: 'I am not too busy, and you?', ipa: '/aɪ æm nɑːt tuː ˈbɪzi, ænd juː/', pt: 'Não estou muito ocupado, e você?' },
-          { speaker: 'Mrs. Davis', en: 'We are all very busy!', ipa: '/wiː ɑːr ɔːl ˈvɛri ˈbɪzi/', pt: 'Estamos todos muito ocupados!' }
-        ],
-        quiz: [
-          { q: 'O que significa "I am very busy"?', opts: ['Eu estou muito ocupado', 'Eu não estou cansado', 'Quem é você?'], ans: 0 },
-          { q: 'Qual palavra significa "ocupado"?', opts: ['well', 'busy', 'morning'], ans: 1 }
-        ]
-      },
-      {
-        id: 3,
-        en: 'What Is This?',
-        ipa: '/wʌt ɪz ðɪs/',
-        pt: 'O que é isso?',
-        sceneType: 'classroom',
-        dialogue: [
-          { speaker: 'James Taylor', en: 'What is this?', ipa: '/wʌt ɪz ðɪs/', approx: 'Uót iz dhís?', pt: 'O que é isso?' },
-          { speaker: 'Sarah Jenkins', en: 'This is a pen.', ipa: '/ðɪs ɪz ə pɛn/', approx: 'Dhís iz â pén.', pt: 'Isto é uma caneta.' },
-          { speaker: 'James Taylor', en: 'What kind of pen is this?', ipa: '/wʌt kaɪnd əv pɛn ɪz ðɪs/', approx: 'Uót káind óv pén iz dhís?', pt: 'Que tipo de caneta é essa?' },
-          { speaker: 'Sarah Jenkins', en: 'This is a fountain pen. And that is an English book.', ipa: '/ðɪs ɪz ə ˈfaʊntən pɛn. ænd ðæt ɪz ən ˈɪŋɡlɪʃ bʊk/', approx: 'Dhís iz â fáun-tân pén. Énd dhét iz ân Ín-glix búk.', pt: 'Esta é uma caneta-tinteiro. E aquele é um livro de inglês.' }
-        ],
-        vocab: [
-          { word: 'this', ipa: '/ðɪs/', approx: 'dhís', pos: 'pronome', pt: 'este, esta, isto', syllables: 'this (1 sílaba)', exEn: 'This is a book.', exPt: 'Isto é um livro.' },
-          { word: 'that', ipa: '/ðæt/', approx: 'dhét', pos: 'pronome', pt: 'aquele, aquela, aquilo', syllables: 'that (1 sílaba)', exEn: 'That is a pencil.', exPt: 'Aquilo é um lápis.' },
-          { word: 'pen / pencil', ipa: '/pɛn / ˈpɛnsəl/', approx: 'pén / pén-sâl', pos: 'substantivo', pt: 'caneta / lápis', syllables: 'pen / pen·cil', exEn: 'I write with a blue pen.', exPt: 'Eu escrevo com uma caneta azul.' },
-          { word: 'book', ipa: '/bʊk/', approx: 'búk', pos: 'substantivo', pt: 'livro', syllables: 'book (1 sílaba)', exEn: 'These two books are English books.', exPt: 'Estes dois livros são de inglês.' }
-        ],
-        practice: [
-          { speaker: 'James', en: 'What are those three books?', ipa: '/wʌt ɑːr ðoʊz θriː bʊks/', pt: 'Que tipos de livros são aqueles três?' },
-          { speaker: 'Sarah', en: 'Those three books are American history books.', ipa: '/ðoʊz θriː bʊks ɑːr əˈmɛrɪkən ˈhɪstəri bʊks/', pt: 'Aqueles três são livros de história americana.' }
-        ],
-        quiz: [
-          { q: 'Como se pergunta "O que é isso?" em inglês?', opts: ['Where are you going?', 'What is this?', 'Who is the teacher?'], ans: 1 }
-        ]
-      },
-      {
-        id: 4,
-        en: 'Where Are You Going?',
-        ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/',
-        pt: 'Para onde você vai?',
-        sceneType: 'school_gate',
-        dialogue: [
-          { speaker: 'Emily Wilson', en: 'Where are you going?', ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/', approx: 'Uér ár iú gôu-in?', pt: 'Para onde você vai?' },
-          { speaker: 'David Brown', en: 'I am going to school to study English.', ipa: '/aɪ æm ˈɡoʊɪŋ tu skuːl tu ˈstʌdi ˈɪŋɡlɪʃ/', approx: 'Ai ém gôu-in tú skúul tú stâ-di Ín-glix.', pt: 'Vou à escola para estudar inglês.' },
-          { speaker: 'Emily Wilson', en: 'Is Mr. Carter going to study English too?', ipa: '/ɪz ˈmɪstər ˈkɑːrtər ˈɡoʊɪŋ tu ˈstʌdi ˈɪŋɡlɪʃ tuː/', approx: 'Iz Mís-târ Kár-târ gôu-in tú stâ-di Ín-glix tú?', pt: 'O Sr. Carter também vai estudar inglês?' },
-          { speaker: 'David Brown', en: 'No, he is going to teach English. He is the teacher, and we are students.', ipa: '/noʊ, hiː ɪz ˈɡoʊɪŋ tu tiːtʃ ˈɪŋɡlɪʃ/', approx: 'Nôu, rí iz gôu-in tú títch Ín-glix.', pt: 'Não, ele vai ensinar inglês. Ele é o professor e nós somos alunos.' }
-        ],
-        vocab: [
-          { word: 'school', ipa: '/skuːl/', approx: 'skúul', pos: 'substantivo', pt: 'escola', syllables: 'school (1 sílaba)', exEn: 'I go to school every day.', exPt: 'Eu vou para a escola todos os dias.' },
-          { word: 'study / learn', ipa: '/ˈstʌdi / lɜːrn/', approx: 'stâ-di / lârn', pos: 'verbo', pt: 'estudar / aprender', syllables: 'stud·y / learn', exEn: 'We study English together.', exPt: 'Nós estudamos inglês juntos.' },
-          { word: 'teach', ipa: '/tiːtʃ/', approx: 'títch', pos: 'verbo', pt: 'ensinar, lecionar', syllables: 'teach (1 sílaba)', exEn: 'Prof. Jenkins teaches English.', exPt: 'A Profª Jenkins ensina inglês.' },
-          { word: 'teacher / student', ipa: '/ˈtiːtʃər / ˈstuːdənt/', approx: 'tí-tchâr / stú-dânt', pos: 'substantivo', pt: 'professor(a) / estudante', syllables: 'teach·er / stu·dent', exEn: 'He is a teacher and we are students.', exPt: 'Ele é professor e nós somos alunos.' }
-        ],
-        practice: [
-          { speaker: 'Emily', en: 'What are you going to do at school?', ipa: '/wʌt ɑːr juː ˈɡoʊɪŋ tu duː æt skuːl/', pt: 'O que você vai fazer na escola?' },
-          { speaker: 'David', en: 'I am going to school to practice speaking English.', ipa: '/aɪ æm ˈɡoʊɪŋ tu skuːl tu ˈpræktɪs ˈspiːkɪŋ ˈɪŋɡlɪʃ/', pt: 'Vou à escola para praticar conversação em inglês.' }
-        ],
-        quiz: [
-          { q: 'Qual verbo significa "ensinar"?', opts: ['study', 'teach', 'go'], ans: 1 }
-        ]
-      },
-      {
-        id: 9,
-        en: 'Introductions',
-        ipa: '/ˌɪntrəˈdʌkʃənz/',
-        pt: 'Apresentações',
-        sceneType: 'street_chat',
-        dialogue: [
-          { speaker: 'Michael Carter', en: 'May I ask your last name?', ipa: '/meɪ aɪ æsk jʊr læst neɪm/', approx: 'Mêi ai ésk iór lést nêim?', pt: 'Posso perguntar seu sobrenome?' },
-          { speaker: 'David Brown', en: 'My last name is Brown. My first name is David.', ipa: '/maɪ læst neɪm ɪz braʊn. maɪ fɜːrst neɪm ɪz ˈdeɪvɪd/', approx: 'Mai lést nêim iz Bráun. Mai fârst nêim iz Dêi-vid.', pt: 'Meu sobrenome é Brown. Meu primeiro nome é David.' },
-          { speaker: 'David Brown', en: 'Come, let me introduce you. Mrs. Miller, this is Mr. Carter.', ipa: '/kʌm, lɛt miː ˌɪntrəˈduːs juː/', approx: 'Kâm, lét mí in-trâ-dús iú.', pt: 'Venham, deixe-me apresentá-los. Sra. Miller, este é o Sr. Carter.' },
-          { speaker: 'Mrs. Miller', en: 'Very nice to meet you!', ipa: '/ˈvɛri naɪs tu miːt juː/', approx: 'Vé-ri náis tú mít iú!', pt: 'Muito prazer em conhecê-lo!' }
-        ],
-        vocab: [
-          { word: 'introduce', ipa: '/ˌɪntrəˈduːs/', approx: 'in-trâ-dús', pos: 'verbo', pt: 'apresentar (alguém)', syllables: 'in·tro·duce (3 sílabas)', exEn: 'Let me introduce my friend.', exPt: 'Deixe-me apresentar meu amigo.' },
-          { word: 'last name', ipa: '/læst neɪm/', approx: 'lést nêim', pos: 'substantivo', pt: 'sobrenome', syllables: 'last name', exEn: 'Her last name is Jenkins.', exPt: 'O sobrenome dela é Jenkins.' },
-          { word: 'nice to meet you', ipa: '/naɪs tu miːt juː/', approx: 'náis tú mít iú', pos: 'expressão', pt: 'prazer em conhecê-lo(a)', syllables: 'nice to meet you', exEn: 'It is very nice to meet you.', exPt: 'É um grande prazer conhecê-lo.' }
-        ],
-        practice: [
-          { speaker: 'Michael', en: 'I am a new student here.', ipa: '/aɪ æm ə nuː ˈstuːdənt hɪr/', pt: 'Sou um aluno novo aqui.' },
-          { speaker: 'Emily', en: 'Welcome! Nice to meet you.', ipa: '/ˈwɛlkəm! naɪs tu miːt juː/', pt: 'Bem-vindo! Prazer em conhecê-lo.' }
-        ],
-        quiz: [
-          { q: 'Como se diz "Prazer em conhecê-lo" em inglês?', opts: ['Nice to meet you!', 'How much is it?', 'See you tomorrow!'], ans: 0 }
-        ]
-      },
-      {
-        id: 17,
-        en: 'How Much Is Each One?',
-        ipa: '/haʊ mʌtʃ ɪz iːtʃ wʌn/',
-        pt: 'Quanto custa cada um?',
-        sceneType: 'store_counter',
-        dialogue: [
-          { speaker: 'Customer (Emily)', en: 'Excuse me, how much is one notebook?', ipa: '/ɪkˈskjuːz miː, haʊ mʌtʃ ɪz wʌn ˈnoʊtbʊk/', approx: 'Eks-kiúz mí, ráu mâtch iz uân nôut-búk?', pt: 'Com licença, quanto custa cada caderno?' },
-          { speaker: 'Clerk (James)', en: 'This kind of notebook is fifteen dollars each.', ipa: '/ðɪs kaɪnd əv ˈnoʊtbʊk ɪz ˌfɪfˈtiːn ˈdɑːlərz iːtʃ/', approx: 'Dhís káind óv nôut-búk iz fif-tín dó-lârz ítch.', pt: 'Este tipo de caderno custa quinze dólares cada.' },
-          { speaker: 'Customer (Emily)', en: 'Fifteen dollars? That is too expensive. Do you have a cheaper one?', ipa: '/ˈfɪftiːn ˈdɑːlərz? ðæt ɪz tuː ɪkˈspɛnsɪv/', approx: 'Fif-tín dó-lârz? Dhét iz tú eks-pén-siv.', pt: 'Quinze dólares? Está muito caro. Vocês têm um mais barato?' },
-          { speaker: 'Clerk (James)', en: 'Yes, this one is five dollars. Two cost ten dollars in total. Here is your change.', ipa: '/jɛs, ðɪs wʌn ɪz faɪv ˈdɑːlərz/', approx: 'Iés, dhís uân iz fáiv dó-lârz.', pt: 'Sim, este custa cinco dólares. Dois custam dez dólares no total. Aqui está seu troco.' }
-        ],
-        vocab: [
-          { word: 'how much', ipa: '/haʊ mʌtʃ/', approx: 'ráu mâtch', pos: 'interrogativo', pt: 'quanto custa / quanto', syllables: 'how much', exEn: 'How much is this book?', exPt: 'Quanto custa este livro?' },
-          { word: 'expensive', ipa: '/ɪkˈspɛnsɪv/', approx: 'eks-pén-siv', pos: 'adjetivo', pt: 'caro(a)', syllables: 'ex·pen·sive (3 sílabas)', exEn: 'This coat is too expensive.', exPt: 'Este casaco é caro demais.' },
-          { word: 'cheap / cheaper', ipa: '/tʃiːp / ˈtʃiːpər/', approx: 'tchíp / tchí-pâr', pos: 'adjetivo', pt: 'barato / mais barato', syllables: 'cheap·er (2 sílabas)', exEn: 'We also have cheaper pens.', exPt: 'Também temos canetas mais baratas.' },
-          { word: 'change', ipa: '/tʃeɪndʒ/', approx: 'tchêindj', pos: 'substantivo', pt: 'troco; dinheiro trocado', syllables: 'change (1 sílaba)', exEn: 'Here is your ten-dollar change.', exPt: 'Aqui estão seus dez dólares de troco.' }
-        ],
-        practice: [
-          { speaker: 'David', en: 'How much did you spend in total?', ipa: '/haʊ mʌtʃ dɪd juː spɛnd ɪn ˈtoʊtəl/', pt: 'Quanto você gastou no total?' },
-          { speaker: 'Emily', en: 'I spent twenty dollars in total.', ipa: '/aɪ spɛnt ˈtwɛnti ˈdɑːlərz ɪn ˈtoʊtəl/', pt: 'Gastei vinte dólares no total.' }
-        ],
-        quiz: [
-          { q: 'Qual é o oposto de "expensive" (caro)?', opts: ['cheap (barato)', 'total (total)', 'dollar (dólar)'], ans: 0 }
-        ]
-      },
-      {
-        id: 21,
-        en: 'Making a Phone Call',
-        ipa: '/ˈmeɪkɪŋ ə foʊn kɔːl/',
-        pt: 'Dar um telefonema',
-        sceneType: 'phone_call',
-        dialogue: [
-          { speaker: 'Emily Wilson', en: 'Hello, may I speak to Mr. Davis, please?', ipa: '/həˈloʊ, meɪ aɪ spiːk tu ˈmɪstər ˈdeɪvɪs, pliːz/', approx: 'Rê-lôu, mêi ai spík tú Mís-târ Dêi-vis, plíz?', pt: 'Alô, posso falar com o Sr. Davis, por favor?' },
-          { speaker: 'Mr. Davis', en: 'Speaking. This is David Davis.', ipa: '/ˈspiːkɪŋ. ðɪs ɪz ˈdeɪvɪd ˈdeɪvɪs/', approx: 'Spí-kin. Dhís iz Dêi-vid Dêi-vis.', pt: 'É ele mesmo. Aqui é David Davis.' },
-          { speaker: 'Emily Wilson', en: 'Do you know the manager’s phone number?', ipa: '/duː juː noʊ ðə ˈmænɪdʒərz foʊn ˈnʌmbər/', approx: 'Dú iú nôu dhâ mé-ni-djârz fôun nâm-bâr?', pt: 'Você sabe o número de telefone do gerente?' },
-          { speaker: 'Mr. Davis', en: 'Hold on, let me check. His number is 555-0194.', ipa: '/hoʊld ɑːn, lɛt miː tʃɛk/', approx: 'Rôuld ón, lét mí tchék.', pt: 'Espere um pouco, deixe-me verificar. O número dele é 555-0194.' }
-        ],
-        vocab: [
-          { word: 'phone call', ipa: '/foʊn kɔːl/', approx: 'fôun kól', pos: 'substantivo', pt: 'ligação telefônica', syllables: 'phone call', exEn: 'I need to make a phone call.', exPt: 'Preciso fazer uma ligação.' },
-          { word: 'phone number', ipa: '/foʊn ˈnʌmbər/', approx: 'fôun nâm-bâr', pos: 'substantivo', pt: 'número de telefone', syllables: 'phone num·ber', exEn: 'What is your phone number?', exPt: 'Qual é o seu número de telefone?' },
-          { word: 'hold on', ipa: '/hoʊld ɑːn/', approx: 'rôuld ón', pos: 'phrasal verb', pt: 'aguardar na linha', syllables: 'hold on', exEn: 'Please hold on a moment.', exPt: 'Por favor, aguarde um momento.' }
-        ],
-        practice: [
-          { speaker: 'James', en: 'Who are you calling?', ipa: '/huː ɑːr juː ˈkɔːlɪŋ/', pt: 'Para quem você está ligando?' },
-          { speaker: 'Emily', en: 'I am calling our English teacher.', ipa: '/aɪ æm ˈkɔːlɪŋ ˈaʊər ˈɪŋɡlɪʃ ˈtiːtʃər/', pt: 'Estou ligando para nossa professora de inglês.' }
-        ],
-        quiz: [
-          { q: 'O que significa "Please hold on"?', opts: ['Desligue agora', 'Por favor, aguarde um momento', 'Número errado'], ans: 1 }
-        ]
-      },
-      {
-        id: 24,
-        en: 'There Are Six People in My Family',
-        ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/',
-        pt: 'Há seis pessoas na minha família',
-        sceneType: 'family_home',
-        dialogue: [
-          { speaker: 'Sarah Jenkins', en: 'Do you live with your family?', ipa: '/duː juː lɪv wɪð jʊr ˈfæməli/', approx: 'Dú iú lív uíth iór fé-mi-li?', pt: 'Você mora com a sua família?' },
-          { speaker: 'Michael Carter', en: 'Yes, I live with my father, mother, older brother, and younger sister.', ipa: '/jɛs, aɪ lɪv wɪð maɪ ˈfɑːðər, ˈmʌðər/', approx: 'Iés, ai lív uíth mai fá-dhâr, mâ-dhâr.', pt: 'Sim, moro com meu pai, minha mãe, meu irmão mais velho e minha irmã mais nova.' },
-          { speaker: 'Sarah Jenkins', en: 'There are six people in my family. I miss them very much.', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli. aɪ mɪs ðɛm ˈvɛri mʌtʃ/', approx: 'Dhér ár síks pí-pâl in mai fé-mi-li. Ai mís dhém vé-ri mâtch.', pt: 'Há seis pessoas na minha família. Sinto muita saudade deles.' }
-        ],
-        vocab: [
-          { word: 'family', ipa: '/ˈfæməli/', approx: 'fé-mi-li', pos: 'substantivo', pt: 'família', syllables: 'fam·i·ly (3 sílabas)', exEn: 'I love my family.', exPt: 'Eu amo minha família.' },
-          { word: 'father / mother', ipa: '/ˈfɑːðər / ˈmʌðər/', approx: 'fá-dhâr / mâ-dhâr', pos: 'substantivo', pt: 'pai / mãe', syllables: 'fa·ther / moth·er', exEn: 'My parents live in Boston.', exPt: 'Meus pais moram em Boston.' },
-          { word: 'miss', ipa: '/mɪs/', approx: 'mís', pos: 'verbo', pt: 'sentir saudade de', syllables: 'miss (1 sílaba)', exEn: 'I miss my family very much.', exPt: 'Sinto muita saudade da minha família.' }
-        ],
-        practice: [
-          { speaker: 'David', en: 'How many people are in your family?', ipa: '/haʊ ˈmɛni ˈpiːpəl ɑːr ɪn jʊr ˈfæməli/', pt: 'Quantas pessoas há na sua família?' },
-          { speaker: 'Sarah', en: 'There are six people in my family.', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/', pt: 'Há seis pessoas na minha família.' }
-        ],
-        quiz: [
-          { q: 'Como se diz "Sinto saudade deles" em inglês?', opts: ['I miss them.', 'I live here.', 'There are six.'], ans: 0 }
-        ]
-      },
-      {
-        id: 27,
-        en: 'How Do I Get There?',
-        ipa: '/haʊ duː aɪ ɡɛt ðɛr/',
-        pt: 'Como eu chego até lá?',
-        sceneType: 'city_directions',
-        dialogue: [
-          { speaker: 'Tourist (James)', en: 'Excuse me, how do I get to the First National Bank?', ipa: '/ɪkˈskjuːz miː, haʊ duː aɪ ɡɛt tu ðə fɜːrst ˈnæʃənəl bæŋk/', approx: 'Eks-kiúz mí, ráu dú ai gét tú dhâ Fârst Né-xâ-nâl Bénk?', pt: 'Com licença, como chego ao Primeiro Banco Nacional?' },
-          { speaker: 'Local (Mrs. Miller)', en: 'Go straight ahead, turn left at the intersection, and pass two traffic lights.', ipa: '/ɡoʊ streɪt əˈhɛd, tɜːrn lɛft æt ði ˌɪntərˈsɛkʃən/', approx: 'Gôu strêit â-réd, târn léft ét dhi in-târ-sék-xân.', pt: 'Siga reto, vire à esquerda no cruzamento e passe por dois semáforos.' },
-          { speaker: 'Local (Mrs. Miller)', en: 'It is right across from the department store. Be careful crossing the street!', ipa: '/ɪt ɪz raɪt əˈkrɔːs frʌm ðə dɪˈpɑːrtmənt stɔːr/', approx: 'It iz ráit â-krós fróm dhâ di-párt-mânt stór.', pt: 'Fica bem em frente à loja de departamentos. Tenha cuidado ao atravessar a rua!' }
-        ],
-        vocab: [
-          { word: 'go straight', ipa: '/ɡoʊ streɪt/', approx: 'gôu strêit', pos: 'expressão', pt: 'seguir reto / ir direto', syllables: 'go straight', exEn: 'Go straight down Main Street.', exPt: 'Siga reto pela Rua Principal.' },
-          { word: 'turn left / right', ipa: '/tɜːrn lɛft / raɪt/', approx: 'târn léft / ráit', pos: 'expressão', pt: 'virar à esquerda / direita', syllables: 'turn left / right', exEn: 'Turn right at the corner.', exPt: 'Vire à direita na esquina.' },
-          { word: 'traffic light', ipa: '/ˈtræfɪk laɪt/', approx: 'tré-fik láit', pos: 'substantivo', pt: 'semáforo, farol', syllables: 'traf·fic light', exEn: 'Pass two traffic lights.', exPt: 'Passe por dois semáforos.' }
-        ],
-        practice: [
-          { speaker: 'James', en: 'Is the bank on Main Street?', ipa: '/ɪz ðə bæŋk ɑːn meɪn striːt/', pt: 'O banco fica na Rua Principal?' },
-          { speaker: 'Mrs. Miller', en: 'Yes, right across from the bookstore.', ipa: '/jɛs, raɪt əˈkrɔːs frʌm ðə ˈbʊkstɔːr/', pt: 'Sim, bem em frente à livraria.' }
-        ],
-        quiz: [
-          { q: 'O que significa "Turn left at the intersection"?', opts: ['Vire à esquerda no cruzamento', 'Compre um bilhete', 'Pegue o ônibus'], ans: 0 }
-        ]
-      },
-      {
-        id: 30,
-        en: 'How Old Are Your Kids?',
-        ipa: '/haʊ oʊld ɑːr jʊr kɪdz/',
-        pt: 'Quantos anos têm os seus filhos?',
-        sceneType: 'family_home',
-        dialogue: [
-          { speaker: 'Mrs. Miller', en: 'Is Mr. Carter married?', ipa: '/ɪz ˈmɪstər ˈkɑːrtər ˈmærid/', approx: 'Iz Mís-târ Kár-târ mé-rid?', pt: 'O Sr. Carter já é casado?' },
-          { speaker: 'Mr. Davis', en: 'Yes, his son is thirteen years old, and his daughter is only five.', ipa: '/jɛs, hɪz sʌn ɪz ˌθɜːrˈtiːn jɪrz oʊld, ænd hɪz ˈdɔːtər ɪz ˈoʊnli faɪv/', approx: 'Iés, ríz sân iz thâr-tín írz ôuld, énd ríz dó-târ iz ôun-li fáiv.', pt: 'Sim, o filho dele tem treze anos e a filha tem apenas cinco.' },
-          { speaker: 'Mr. Davis', en: 'She looks just like her mother, with big eyes and long hair.', ipa: '/ʃiː lʊks dʒʌst laɪk hɜːr ˈmʌðər, wɪð bɪɡ aɪz ænd lɔːŋ hɛr/', approx: 'Xí lúks djâst láik râr mâ-dhâr, uíth bíg áiz énd lón rér.', pt: 'Ela se parece muito com a mãe, com olhos grandes e cabelos compridos.' },
-          { speaker: 'Mrs. Miller', en: 'She must be very cute and lovely!', ipa: '/ʃiː mʌst biː ˈvɛri kjuːt ænd ˈlʌvli/', approx: 'Xí mâst bí vé-ri kiút énd lâv-li!', pt: 'Ela deve ser muito meiga e adorável!' }
-        ],
-        vocab: [
-          { word: 'married', ipa: '/ˈmærid/', approx: 'mé-rid', pos: 'adjetivo', pt: 'casado(a)', syllables: 'mar·ried (2 sílabas)', exEn: 'They have been married for ten years.', exPt: 'Eles são casados há dez anos.' },
-          { word: 'son / daughter', ipa: '/sʌn / ˈdɔːtər/', approx: 'sân / dó-târ', pos: 'substantivo', pt: 'filho / filha', syllables: 'son / daugh·ter', exEn: 'His daughter is five years old.', exPt: 'A filha dele tem cinco anos.' },
-          { word: 'cute / lovely', ipa: '/kjuːt / ˈlʌvli/', approx: 'kiút / lâv-li', pos: 'adjetivo', pt: 'fofo(a), meigo(a) / adorável', syllables: 'cute / love·ly', exEn: 'What a cute smile!', exPt: 'Que sorriso meigo!' }
-        ],
-        practice: [
-          { speaker: 'Emily', en: 'How old is your little brother?', ipa: '/haʊ oʊld ɪz jʊr ˈlɪtəl ˈbrʌðər/', pt: 'Quantos anos tem o seu irmãozinho?' },
-          { speaker: 'David', en: 'He is eight years old.', ipa: '/hiː ɪz eɪt jɪrz oʊld/', pt: 'Ele tem oito anos.' }
-        ],
-        quiz: [
-          { q: 'Como se pergunta "Quantos anos têm seus filhos?"?', opts: ['How old are your kids?', 'Where is your house?', 'What time is it?'], ans: 0 }
-        ]
-      }
-    ];
-
-    function getLessonById(id) {
-      const found = LESSONS_DATA.find(l => l.id === id);
-      if (found) return found;
-      const meta = FULL_INDEX.find(m => m.id === id) || FULL_INDEX[0];
-      const scenePool = ['classroom', 'street_chat', 'store_counter', 'city_directions', 'family_home'];
-      return {
-        id: meta.id,
-        en: meta.en,
-        ipa: meta.ipa,
-        pt: meta.pt,
-        sceneType: scenePool[meta.id % scenePool.length],
-        dialogue: [
-          { speaker: 'Prof. Sarah Jenkins', en: `Today we are learning "${meta.en}".`, ipa: `/təˈdeɪ wiː ɑːr ˈlɜːrnɪŋ "${meta.en}"/`, approx: `Tâ-dêi uí ár lâr-nin "${meta.en}".`, pt: `Hoje nós estamos aprendendo "${meta.pt}".` },
-          { speaker: 'Student (David)', en: 'Teacher, what does this phrase mean?', ipa: '/ˈtiːtʃər, wʌt dʌz ðɪs freɪz miːn/', approx: 'Tí-tchâr, uót dâz dhís frêiz mín?', pt: 'Professora, o que significa esta frase?' },
-          { speaker: 'Prof. Sarah Jenkins', en: `In Portuguese, "${meta.en}" means "${meta.pt}".`, ipa: `/ɪn ˈpɔːrtʃʊɡiːz, ɪt miːnz "${meta.pt}"/`, approx: 'In Pór-tchu-guíz, it mínz...', pt: `Em português, "${meta.en}" significa "${meta.pt}".` },
-          { speaker: 'Student (Emily)', en: 'I understand now! Let us practice together.', ipa: '/aɪ ˌʌndərˈstænd naʊ! lɛt ʌs ˈpræktɪs təˈɡɛðər/', approx: 'Ai ân-dâr-sténd náu! Lét âs prék-tis tâ-gué-dhâr.', pt: 'Agora eu entendi! Vamos praticar juntos.' }
-        ],
-        vocab: [
-          { word: meta.en.replace(/[?!.]/g, ''), ipa: meta.ipa, approx: 'Pronúncia guiada', pos: 'expressão-chave', pt: meta.pt, syllables: 'Expressão principal da lição', exEn: `We say: "${meta.en}"`, exPt: `Nós dizemos: "${meta.pt}"` },
-          { word: 'understand', ipa: '/ˌʌndərˈstænd/', approx: 'ân-dâr-sténd', pos: 'verbo', pt: 'entender, compreender', syllables: 'un·der·stand (3 sílabas)', exEn: 'I understand the lesson.', exPt: 'Eu entendo a lição.' }
-        ],
-        practice: [
-          { speaker: 'Michael Carter', en: `Can you say "${meta.en}"?`, ipa: `/kæn juː seɪ "${meta.en}"/`, pt: `Você consegue dizer "${meta.pt}"?` },
-          { speaker: 'Emily Wilson', en: `Yes! "${meta.en}"`, ipa: `/jɛs! "${meta.en}"/`, pt: `Sim! "${meta.pt}"` }
-        ],
-        quiz: [
-          { q: `Qual é a tradução correta de "${meta.en}"?`, opts: [meta.pt, 'Bom dia, Sr. Davis!', 'Quanto custa cada um?'], ans: 0 }
-        ]
-      };
-    }
-
-    // =========================================================================
-    // 3. APPLICATION STATE
+    // 3. APPLICATION STATE & SPEAKER GENDER DETECTION
     // =========================================================================
     let state = {
       currentLessonId: 1,
@@ -974,19 +641,88 @@
       videoStep: 0,
       revisionRevealed: false,
       quizScore: parseInt(localStorage.getItem('eng_500_quiz_score') || '0', 10),
-      enVoiceUS: null,
-      enVoiceUK: null,
-      ptVoice: null,
+      enVoicesUS: { female: null, male: null, fallback: null },
+      enVoicesUK: { female: null, male: null, fallback: null },
+      ptVoices: { female: null, male: null, fallback: null },
       allEnVoices: [],
       voicesLoaded: false,
       forceOnlineTTS: localStorage.getItem('eng_500_force_online_tts') === 'true',
       bannerDismissed: false,
-      darkMode: localStorage.getItem('eng_500_dark') === 'true'
+      darkMode: localStorage.getItem('eng_500_dark') === 'true',
+      studioGender: 'female'
     };
 
+    function detectSpeakerGender(speakerName, turnIndex = 0) {
+      if (!speakerName) return turnIndex % 2 === 1 ? 'female' : 'male';
+      const s = speakerName.toLowerCase();
+
+      // Explicit Female identifiers
+      const femaleMarkers = [
+        'mrs.', 'mrs ', 'ms.', 'ms ', 'miss ', 'sra.', 'senhorita',
+        'miller', 'emily', 'rachel', 'sarah', 'jenkins', 'wilson',
+        'mother', 'mom', 'mum', 'sister', 'daughter', 'girl', 'woman', 'lady',
+        '乙', 'b:'
+      ];
+      // Explicit Male identifiers
+      const maleMarkers = [
+        'mr.', 'mr ', 'sr.', 'sir ', 'davis', 'david', 'brown', 'james', 'taylor',
+        'michael', 'carter', 'father', 'dad', 'brother', 'son', 'boy', 'man',
+        '甲', 'a:'
+      ];
+
+      // Note: "Mrs. Davis" contains both "mrs." and "davis", so check titles first!
+      if (/\b(mrs|ms|miss|sra|senhorita|mother|mom|mum|sister|daughter|girl|woman|lady)\b/.test(s)) {
+        return 'female';
+      }
+      if (/\b(mr|sr|sir|father|dad|brother|son|boy|man)\b/.test(s)) {
+        return 'male';
+      }
+
+      for (const f of femaleMarkers) {
+        if (s.includes(f)) return 'female';
+      }
+      for (const m of maleMarkers) {
+        if (s.includes(m)) return 'male';
+      }
+
+      // Alternating A/B fallback
+      return turnIndex % 2 === 1 ? 'female' : 'male';
+    }
+
+    function classifyVoiceGender(voice) {
+      const name = (voice.name || '').toLowerCase();
+      const uri = (voice.voiceURI || '').toLowerCase();
+      const combined = `${name} ${uri}`;
+
+      const femaleKeywords = [
+        'female', 'zira', 'samantha', 'victoria', 'karen', 'moira', 'tessa',
+        'fiona', 'veena', 'hazel', 'susan', 'jenny', 'aria', 'michelle', 'ava',
+        'emma', 'olivia', 'sonia', 'libby', 'google us english', 'en-us-x-sfg',
+        'en-us-x-tpf', 'en-gb-x-gba', 'en-gb-x-gbg', 'maria', 'francisca',
+        'luciana', 'thalita', 'pt-br-x-ptd', 'pt-br-x-afs'
+      ];
+      const maleKeywords = [
+        'male', 'david', 'mark', 'george', 'daniel', 'alex', 'fred', 'tom',
+        'oliver', 'arthur', 'ryan', 'guy', 'christopher', 'eric', 'steffan',
+        'liam', 'william', 'en-us-x-iom', 'en-us-x-iol', 'en-gb-x-gbb',
+        'en-gb-x-gbd', 'google uk english male', 'antonio', 'fabio', 'pt-br-x-pte'
+      ];
+
+      if (maleKeywords.some(k => combined.includes(k))) return 'male';
+      if (femaleKeywords.some(k => combined.includes(k))) return 'female';
+      return 'unknown';
+    }
+
     // =========================================================================
-    // 4. ASYNCHRONOUS VOICE DETECTOR & HYBRID TTS AUDIO ENGINE (ANTI-SILENCE)
+    // 4. ASYNCHRONOUS VOICE DETECTOR & GENDER-AWARE TTS AUDIO ENGINE
     // =========================================================================
+    function buildGenderPool(voiceList) {
+      const female = voiceList.find(v => classifyVoiceGender(v) === 'female') || null;
+      const male = voiceList.find(v => classifyVoiceGender(v) === 'male') || null;
+      const fallback = female || male || voiceList[0] || null;
+      return { female, male, fallback };
+    }
+
     function initVoiceEngine() {
       if (!('speechSynthesis' in window)) {
         updateVoiceUIStatus();
@@ -1004,22 +740,27 @@
           return lang.startsWith('en') || name.includes('english');
         });
 
-        // Priority Fallback Hierarchy: en-US -> en-GB -> en-AU -> any en
-        state.enVoiceUS =
-          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-us' || v.lang.toLowerCase() === 'en_us') ||
-          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase() === 'en_gb') ||
-          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-au' || v.lang.toLowerCase() === 'en_au') ||
-          state.allEnVoices[0] ||
-          null;
+        const usList = state.allEnVoices.filter(v => v.lang.toLowerCase().includes('us'));
+        const ukList = state.allEnVoices.filter(v => v.lang.toLowerCase().includes('gb') || v.lang.toLowerCase().includes('uk'));
+        const anyEnList = state.allEnVoices;
 
-        state.enVoiceUK =
-          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase() === 'en_gb') ||
-          state.enVoiceUS;
+        const usPool = buildGenderPool(usList.length ? usList : anyEnList);
+        const ukPool = buildGenderPool(ukList.length ? ukList : anyEnList);
 
-        state.ptVoice =
-          voices.find(v => v.lang.toLowerCase() === 'pt-br' || v.lang.toLowerCase() === 'pt_br') ||
-          voices.find(v => v.lang.toLowerCase().startsWith('pt')) ||
-          null;
+        state.enVoicesUS = {
+          female: usPool.female || ukPool.female || usPool.fallback,
+          male: usPool.male || ukPool.male || usPool.fallback,
+          fallback: usPool.fallback
+        };
+        state.enVoicesUK = {
+          female: ukPool.female || usPool.female || ukPool.fallback,
+          male: ukPool.male || usPool.male || ukPool.fallback,
+          fallback: ukPool.fallback
+        };
+
+        const ptList = voices.filter(v => (v.lang || '').toLowerCase().startsWith('pt'));
+        const ptPool = buildGenderPool(ptList);
+        state.ptVoices = ptPool;
 
         updateVoiceUIStatus();
         return true;
@@ -1038,29 +779,60 @@
       }, 300);
     }
 
+    function selectVoiceByGender(langPrefix = 'en-US', gender = 'female') {
+      const lower = langPrefix.toLowerCase();
+      let pool = state.enVoicesUS;
+      if (lower.startsWith('pt')) {
+        pool = state.ptVoices;
+      } else if (lower.includes('gb') || lower.includes('uk')) {
+        pool = state.enVoicesUK;
+      }
+
+      const preferred = gender === 'male' ? pool.male : pool.female;
+      const chosen = preferred || pool.fallback;
+      const detectedGender = chosen ? classifyVoiceGender(chosen) : 'unknown';
+
+      // Determine if pitch shift is needed to differentiate gender on single-voice devices
+      let pitch = 1.0;
+      let rateMultiplier = 1.0;
+      if (gender === 'male' && detectedGender !== 'male') {
+        pitch = 0.80;
+        rateMultiplier = 0.96;
+      } else if (gender === 'female' && detectedGender === 'male') {
+        pitch = 1.20;
+        rateMultiplier = 1.02;
+      }
+
+      return { voice: chosen, pitch, rateMultiplier, nativeMatched: detectedGender === gender };
+    }
+
     function updateVoiceUIStatus() {
       const dot = document.getElementById('voice-status-dot');
       const text = document.getElementById('voice-status-text');
       const modalStatus = document.getElementById('modal-voice-status');
+      const modalFemale = document.getElementById('modal-female-voice');
+      const modalMale = document.getElementById('modal-male-voice');
       const modalList = document.getElementById('modal-voice-list');
       const banner = document.getElementById('mobile-audio-banner');
       const forceCheckbox = document.getElementById('force-online-tts');
 
       if (forceCheckbox) forceCheckbox.checked = state.forceOnlineTTS;
 
-      const usingOnline = state.forceOnlineTTS || !state.enVoiceUS;
+      const usingOnline = state.forceOnlineTTS || !state.enVoicesUS.fallback;
+      const femSel = selectVoiceByGender('en-US', 'female');
+      const maleSel = selectVoiceByGender('en-US', 'male');
 
-      if (!usingOnline && state.enVoiceUS) {
+      if (!usingOnline && state.enVoicesUS.fallback) {
         dot.className = 'w-2 h-2 rounded-full bg-emeraldBrand';
-        text.textContent = `Nativo (${state.enVoiceUS.lang})`;
+        text.textContent = `♀/♂ Ativo (${state.enVoicesUS.fallback.lang})`;
         if (modalStatus) {
-          modalStatus.textContent = `Nativo (${state.enVoiceUS.name})`;
+          modalStatus.textContent = `Nativo ♀/♂ (${state.enVoicesUS.fallback.lang})`;
           modalStatus.className = 'font-bold text-emeraldBrand text-right';
         }
         if (banner) banner.classList.add('hidden');
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-        text.textContent = 'Áudio Online';
+        text.textContent = 'Áudio Online ♀/♂';
         if (modalStatus) {
           modalStatus.textContent = state.forceOnlineTTS
             ? 'Nuvem Online (Forçado)'
@@ -1072,26 +844,139 @@
         }
       }
 
+      if (modalFemale) {
+        modalFemale.textContent = femSel.voice
+          ? `${femSel.voice.name}${femSel.nativeMatched ? '' : ' (Pitch +)'}`
+          : 'Nuvem Online (♀)';
+      }
+      if (modalMale) {
+        modalMale.textContent = maleSel.voice
+          ? `${maleSel.voice.name}${maleSel.nativeMatched ? '' : ' (Pitch -)'}`
+          : 'Nuvem Online (♂)';
+      }
+
       if (modalList) {
         modalList.textContent = state.allEnVoices.length > 0
           ? state.allEnVoices.slice(0, 4).map(v => `${v.name} (${v.lang})`).join(', ')
           : 'Nenhuma voz local instalada';
       }
     }
+    function playOnlineTTS(text, lang = 'en-US', onEndCallback = null, gender = 'female') {
+      const audioEl = document.getElementById('online-tts-audio');
+      if (!audioEl) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
 
-    function splitTextIntoChunks(text, maxLen = 160) {
-      const clean = text.replace(/\s+/g, ' ').trim();
-      if (clean.length <= maxLen) return [clean];
-      const parts = clean.split(/([.!?,;])/);
-      const chunks = [];
-      let current = '';
-      for (const part of parts) {
-        if ((current + part).length > maxLen && current.length > 0) {
-          chunks.push(current.trim());
-          current = part;
-        } else {
-          current += part;
+      const chunks = splitTextIntoChunks(text, 160);
+      const baseRate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+      // Slightly deeper/slower cadence for male speakers in online fallback
+      const rate = gender === 'male' ? Math.max(0.7, baseRate * 0.92) : baseRate;
+      const targetLang = lang.toLowerCase().startsWith('en')
+        ? (lang.toLowerCase().includes('gb') ? 'en-GB' : 'en-US')
+        : 'pt-BR';
+      let chunkIdx = 0;
+
+      const playNextChunk = () => {
+        if (chunkIdx >= chunks.length) {
+          if (onEndCallback) onEndCallback();
+          return;
         }
+
+        const q = encodeURIComponent(chunks[chunkIdx]);
+        const primaryUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${q}`;
+        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${q}`;
+
+        audioEl.src = primaryUrl;
+        audioEl.playbackRate = rate;
+
+        audioEl.onended = () => {
+          chunkIdx++;
+          playNextChunk();
+        };
+
+        audioEl.onerror = () => {
+          if (audioEl.src !== fallbackUrl) {
+            audioEl.src = fallbackUrl;
+            audioEl.playbackRate = rate;
+            audioEl.play().catch(() => {
+              showToast('Verifique sua conexão com a internet para o áudio online.', '⚠️');
+              if (onEndCallback) onEndCallback();
+            });
+          } else {
+            showToast('Não foi possível reproduzir o áudio online no momento.', '⚠️');
+            if (onEndCallback) onEndCallback();
+          }
+        };
+
+        audioEl.play().catch(() => {
+          showToast('Toque novamente para liberar o áudio no navegador.', '🔊');
+          if (onEndCallback) onEndCallback();
+        });
+      };
+
+      playNextChunk();
+    }
+
+    function speakText(text, lang = 'en-US', onEndCallback = null, gender = 'female') {
+      stopAllAudio();
+      const isEnglish = lang.toLowerCase().startsWith('en');
+
+      if (isEnglish && (state.forceOnlineTTS || !state.enVoicesUS.fallback)) {
+        playOnlineTTS(text, lang, onEndCallback, gender);
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        playOnlineTTS(text, lang, onEndCallback, gender);
+        return;
+      }
+
+      const selection = selectVoiceByGender(lang, gender);
+      const baseRate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = Math.min(1.5, Math.max(0.6, baseRate * selection.rateMultiplier));
+      utterance.pitch = selection.pitch;
+
+      if (selection.voice) {
+        utterance.voice = selection.voice;
+        utterance.lang = selection.voice.lang;
+      } else {
+        utterance.lang = lang;
+      }
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (onEndCallback) onEndCallback();
+      };
+
+      utterance.onend = done;
+      utterance.onerror = () => {
+        if (isEnglish) {
+          playOnlineTTS(text, lang, done, gender);
+        } else {
+          done();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function testGenderAudio(gender) {
+      if (gender === 'male') {
+        showToast('♂ Testando Voz Masculina: "Good morning! My name is David."', '♂');
+        speakText('Good morning! My name is David Davis.', 'en-US', null, 'male');
+      } else {
+        showToast('♀ Testando Voz Feminina: "Hello! My name is Emily."', '♀');
+        speakText('Hello! My name is Emily Miller.', 'en-US', null, 'female');
+      }
+    }
+
+    function testEnglishAudio() {
+      testGenderAudio('female');
+    }
       }
       if (current.trim()) chunks.push(current.trim());
       return chunks;
@@ -1244,12 +1129,13 @@
     function speakCurrentVideoLine(mode) {
       const lesson = getLessonById(state.currentLessonId);
       const line = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
+      const gender = detectSpeakerGender(line.speaker, state.videoStep);
       if (mode === 'en') {
         const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
         const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
-        speakText(targetText, targetLang);
+        speakText(targetText, targetLang, null, gender);
       } else {
-        speakText(line.pt, 'pt-BR');
+        speakText(line.pt, 'pt-BR', null, gender);
       }
     }
 
@@ -1257,7 +1143,7 @@
       const lesson = getLessonById(state.currentLessonId);
       let idx = 0;
       const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
-      showToast('Reproduzindo diálogo completo em Inglês...', '🔊');
+      showToast('Reproduzindo diálogo com vozes masculina e feminina...', '🔊');
 
       function playNext() {
         if (idx >= lesson.dialogue.length) {
@@ -1274,11 +1160,13 @@
             el.classList.remove('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30');
           }
         });
-        const lineText = state.dialectMode === 'uk' ? toBritishEnglish(lesson.dialogue[idx].en) : lesson.dialogue[idx].en;
+        const currentLine = lesson.dialogue[idx];
+        const lineText = state.dialectMode === 'uk' ? toBritishEnglish(currentLine.en) : currentLine.en;
+        const gender = detectSpeakerGender(currentLine.speaker, idx);
         speakText(lineText, targetLang, () => {
           idx++;
           setTimeout(playNext, 450);
-        });
+        }, gender);
       }
       playNext();
     }
@@ -1290,8 +1178,11 @@
       const stage = document.getElementById('svg-stage');
       if (!stage) return;
       const lesson = getLessonById(state.currentLessonId);
-      const speakerA = lesson.dialogue[state.videoStep]?.speaker.split('(')[0].trim() || 'Speaker A';
+      const currentLine = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
+      const speakerA = lesson.dialogue[0]?.speaker.split('(')[0].trim() || 'Speaker A';
       const speakerB = lesson.dialogue[1]?.speaker.split('(')[0].trim() || 'Speaker B';
+      const genderA = detectSpeakerGender(lesson.dialogue[0]?.speaker, 0);
+      const genderB = detectSpeakerGender(lesson.dialogue[1]?.speaker, 1);
       const activeIsA = state.videoStep % 2 === 0;
 
       let propSvg = '';
@@ -1335,26 +1226,30 @@
 
           <!-- Character A (Left) -->
           <g transform="translate(75, 28)" class="${activeIsA ? 'talking-avatar' : ''}">
-            <rect x="-18" y="34" width="36" height="44" rx="10" fill="#1E3A8A"/>
+            <rect x="-18" y="34" width="36" height="44" rx="10" fill="${genderA === 'female' ? '#DB2777' : '#1E3A8A'}"/>
             <circle cx="0" cy="16" r="16" fill="#FDBA74"/>
-            <path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>
+            ${genderA === 'female'
+              ? '<path d="M-18 16 Q0 -8 18 16 L18 30 L12 30 L12 16 Q0 6 -12 16 L-12 30 L-18 30 Z" fill="#451A03"/>'
+              : '<path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>'}
             ${activeIsA ? `
               <g transform="translate(22, -8)">
-                <rect x="0" y="0" width="34" height="18" rx="9" fill="#DC2626"/>
-                <text x="17" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">TALK</text>
+                <rect x="0" y="0" width="38" height="18" rx="9" fill="#DC2626"/>
+                <text x="19" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">${genderA === 'female' ? '♀ TALK' : '♂ TALK'}</text>
               </g>` : ''}
             <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerA}</text>
           </g>
 
           <!-- Character B (Right) -->
           <g transform="translate(285, 28)" class="${!activeIsA ? 'talking-avatar' : ''}">
-            <rect x="-18" y="34" width="36" height="44" rx="10" fill="#059669"/>
+            <rect x="-18" y="34" width="36" height="44" rx="10" fill="${genderB === 'female' ? '#DB2777' : '#059669'}"/>
             <circle cx="0" cy="16" r="16" fill="#FED7AA"/>
-            <path d="M-16 14 Q0 -4 16 14" fill="#78350F"/>
+            ${genderB === 'female'
+              ? '<path d="M-18 16 Q0 -8 18 16 L18 30 L12 30 L12 16 Q0 6 -12 16 L-12 30 L-18 30 Z" fill="#78350F"/>'
+              : '<path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>'}
             ${!activeIsA ? `
-              <g transform="translate(-56, -8)">
-                <rect x="0" y="0" width="34" height="18" rx="9" fill="#DC2626"/>
-                <text x="17" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">TALK</text>
+              <g transform="translate(-60, -8)">
+                <rect x="0" y="0" width="38" height="18" rx="9" fill="#DC2626"/>
+                <text x="19" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">${genderB === 'female' ? '♀ TALK' : '♂ TALK'}</text>
               </g>` : ''}
             <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerB}</text>
           </g>
@@ -1370,8 +1265,16 @@
 
       const line = lesson.dialogue[state.videoStep];
       const ukText = toBritishEnglish(line.en);
+      const gender = detectSpeakerGender(line.speaker, state.videoStep);
 
       document.getElementById('video-speaker').textContent = line.speaker;
+      const genderBadge = document.getElementById('video-gender-badge');
+      if (genderBadge) {
+        genderBadge.textContent = gender === 'female' ? '♀ Female' : '♂ Male';
+        genderBadge.className = gender === 'female'
+          ? 'inline-block px-2 py-0.5 rounded-full bg-pink-600/90 text-white text-[10px] font-bold'
+          : 'inline-block px-2 py-0.5 rounded-full bg-blue-600/90 text-white text-[10px] font-bold';
+      }
       document.getElementById('video-sub-us').textContent = line.en;
       document.getElementById('video-sub-uk').textContent = `🇬🇧 UK: ${ukText}`;
       document.getElementById('video-sub-ipa').textContent = line.ipa || '';
@@ -1415,6 +1318,7 @@
       const line = lesson.dialogue[state.videoStep];
       const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
       const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
+      const gender = detectSpeakerGender(line.speaker, state.videoStep);
 
       speakText(targetText, targetLang, () => {
         if (!state.videoPlaying) return;
@@ -1428,6 +1332,9 @@
             document.getElementById('video-play-icon').innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
             showToast('Vídeo-aula concluída!', '🎬');
           }
+        }, 550);
+      }, gender);
+    }
         }, 550);
       });
     }
@@ -1531,10 +1438,17 @@
       const diagContainer = document.getElementById('dialogue-container');
       diagContainer.innerHTML = lesson.dialogue.map((line, idx) => {
         const ukText = toBritishEnglish(line.en);
+        const gender = detectSpeakerGender(line.speaker, idx);
+        const genderBadgeHtml = gender === 'female'
+          ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 border border-pink-200/70 dark:border-pink-800">♀ Female</span>'
+          : '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-navy dark:text-blue-300 border border-blue-200/70 dark:border-blue-800">♂ Male</span>';
         return `
           <div class="dialogue-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${line.speaker}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${line.speaker}</span>
+                ${genderBadgeHtml}
+              </div>
               ${state.dialectMode !== 'uk' ? `<div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white pt-0.5">${line.en}</div>` : ''}
               ${state.dialectMode !== 'us' ? `<div class="text-sm sm:text-base font-semibold text-navy dark:text-blue-400"><span class="text-[10px] uppercase font-bold mr-1">🇬🇧 UK</span>${ukText}</div>` : ''}
               ${showIpa && line.ipa ? `<div class="text-xs font-mono text-crimson dark:text-red-400">${line.ipa}</div>` : ''}
@@ -1588,44 +1502,44 @@
 
       // 3. Review Tab (Direct Reading without Phonetics/PT by default)
       const revContainer = document.getElementById('revision-container');
-      revContainer.innerHTML = lesson.dialogue.map(line => `
+      revContainer.innerHTML = lesson.dialogue.map((line, idx) => {
+        const gender = detectSpeakerGender(line.speaker, idx);
+        return `
         <div onclick="this.querySelector('.rev-hint').classList.toggle('hidden')" class="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
           <div class="flex items-center justify-between gap-3">
             <div>
-              <span class="text-xs font-bold text-slate-400 mr-2">${line.speaker}:</span>
+              <span class="text-xs font-bold ${gender === 'female' ? 'text-pink-600 dark:text-pink-400' : 'text-navy dark:text-blue-400'} mr-2">${gender === 'female' ? '♀' : '♂'} ${line.speaker}:</span>
               <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en}</span>
             </div>
-            <button onclick="event.stopPropagation(); speakText('${line.en.replace(/'/g, "\\'")}', 'en-US')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white text-xs font-bold transition">🔊</button>
+            <button onclick="event.stopPropagation(); speakText('${line.en.replace(/'/g, "\\'")}', 'en-US', null, '${gender}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white text-xs font-bold transition">🔊</button>
           </div>
           <div class="rev-hint ${state.revisionRevealed ? '' : 'hidden'} mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs space-y-0.5">
             <div class="text-crimson dark:text-red-400 font-mono">${line.ipa || ''}</div>
             <div class="text-slate-600 dark:text-slate-300 font-medium">${line.pt}</div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       // 4. Practice & Quiz
       const pracContainer = document.getElementById('practice-dialogue-container');
-      pracContainer.innerHTML = lesson.practice.map(p => `
+      pracContainer.innerHTML = lesson.practice.map((p, idx) => {
+        const gender = detectSpeakerGender(p.speaker, idx);
+        return `
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-bold text-emeraldBrand">${p.speaker}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-emeraldBrand">${p.speaker}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${gender === 'female' ? 'bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300' : 'bg-blue-100 dark:bg-blue-950 text-navy dark:text-blue-300'}">${gender === 'female' ? '♀ Female' : '♂ Male'}</span>
+            </div>
             <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${p.en}</p>
             <p class="text-xs font-mono text-navy dark:text-blue-400">${p.ipa || ''}</p>
             <p class="text-xs text-slate-600 dark:text-slate-300">${p.pt}</p>
           </div>
-          <button onclick="speakText('${p.en.replace(/'/g, "\\'")}', 'en-US')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-bold shrink-0">🔊 Ouvir</button>
+          <button onclick="speakText('${p.en.replace(/'/g, "\\'")}', 'en-US', null, '${gender}')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-bold shrink-0">🔊 Ouvir</button>
         </div>
-      `).join('');
-
-      document.getElementById('quiz-score').textContent = `Pontuação: ${state.quizScore}`;
-      const quizContainer = document.getElementById('quiz-container');
-      quizContainer.innerHTML = lesson.quiz.map((qItem, qIdx) => `
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
-          <p class="text-sm font-bold text-slate-900 dark:text-white">${qIdx + 1}. ${qItem.q}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            ${qItem.opts.map((opt, oIdx) => `
-              <button onclick="checkQuizAnswer(this, ${oIdx === qItem.ans})" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-semibold text-left transition">
+      `;
+      }).join('');
                 ${opt}
               </button>
             `).join('')}
@@ -1637,12 +1551,13 @@
     function speakLineAndSync(idx, lang) {
       const lesson = getLessonById(state.currentLessonId);
       const line = lesson.dialogue[idx];
+      const gender = detectSpeakerGender(line.speaker, idx);
       state.videoStep = idx;
       updateVideoSubtitles();
       const text = lang.startsWith('en')
         ? (lang === 'en-GB' ? toBritishEnglish(line.en) : line.en)
         : line.pt;
-      speakText(text, lang);
+      speakText(text, lang, null, gender);
     }
 
     function checkQuizAnswer(btn, isCorrect) {
@@ -1772,19 +1687,19 @@
 
     // =========================================================================
     // 8. AUDIO / VIDEO STUDIO & BILINGUAL TRANSLATOR
-    // =========================================================================
-    const PHRASEBOOK_EN = [
-      { pt: 'bom dia', en: 'Good morning!', ipa: '/ɡʊd ˈmɔːrnɪŋ/' },
-      { pt: 'olá', en: 'Hello!', ipa: '/həˈloʊ/' },
-      { pt: 'como vai você', en: 'How are you?', ipa: '/haʊ ɑːr juː/' },
-      { pt: 'obrigado', en: 'Thank you very much!', ipa: '/θæŋk juː ˈvɛri mʌtʃ/' },
-      { pt: 'prazer em conhecê-lo', en: 'Nice to meet you!', ipa: '/naɪs tu miːt juː/' },
-      { pt: 'estou aprendendo inglês', en: 'I am learning English.', ipa: '/aɪ æm ˈlɜːrnɪŋ ˈɪŋɡlɪʃ/' },
-      { pt: 'quanto custa', en: 'How much is it?', ipa: '/haʊ mʌtʃ ɪz ɪt/' },
-      { pt: 'até logo', en: 'See you later!', ipa: '/siː juː ˈleɪtər/' },
-      { pt: 'desculpe', en: 'I am sorry!', ipa: '/aɪ æm ˈsɑːri/' },
-      { pt: 'não tem problema', en: 'No problem at all.', ipa: '/noʊ ˈprɑːbləm æt ɔːl/' }
-    ];
+    function setStudioGender(gender) {
+      state.studioGender = gender;
+      const femBtn = document.getElementById('studio-gender-female');
+      const maleBtn = document.getElementById('studio-gender-male');
+      if (femBtn && maleBtn) {
+        femBtn.className = gender === 'female'
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-pink-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+        maleBtn.className = gender === 'male'
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-navy text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+      }
+    }
 
     function fillSamplePhrase(type) {
       const input = document.getElementById('studio-input');
