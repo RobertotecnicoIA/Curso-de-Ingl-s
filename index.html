@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <title>Learn English with 500 Words | Aprenda Inglês com 500 Palavras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            navy: '#1E3A8A',
+            navyDark: '#172554',
+            crimson: '#DC2626',
+            crimsonDark: '#991B1B',
+            emeraldBrand: '#059669',
+            paper: '#F8FAFC',
+            paperWarm: '#F1F5F9',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    .speaking-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    @keyframes floatTalk {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .talking-avatar {
+      animation: floatTalk 0.9s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 selection:bg-navy selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm max-w-sm">
+    <span id="toast-icon" class="text-amber-400 text-lg">●</span>
+    <span id="toast-msg">Notificação</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200" aria-label="Abrir Índice de Lições">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy to-blue-700 text-white flex flex-col items-center justify-center font-extrabold text-xs leading-none shadow-sm shrink-0 border border-blue-400/30">
+            <span>500</span>
+            <span class="text-[9px] font-semibold tracking-wider text-blue-200 mt-0.5">WORDS</span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 dark:text-white flex items-center gap-2 truncate">
+              <span class="truncate">Learn English with 500 Words</span>
+              <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-800">Edição EN-PT</span>
+            </h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Prof. Sarah Jenkins, Ph.D. & Prof. Michael Carter, M.A.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Voice Engine Status Pill -->
+        <button onclick="openVoiceHelpModal()" id="voice-engine-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition" title="Diagnóstico do motor de áudio">
+          <span id="voice-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="voice-status-text" class="hidden xl:inline">Detectando Voz...</span>
+          <span class="xl:hidden">Áudio</span>
+        </button>
+
+        <!-- Main View Switcher (Desktop) -->
+        <div class="hidden md:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button onclick="switchAppView('course')" id="nav-btn-course" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-navy dark:text-blue-400 shadow-xs">
+            📚 Curso (30 Lições)
+          </button>
+          <button onclick="switchAppView('studio')" id="nav-btn-studio" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">
+            🎬 Estúdio Áudio/Vídeo
+          </button>
+        </div>
+
+        <!-- Dialect Selector: US + UK | US | UK -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px]">
+          <button onclick="setDialectMode('both')" id="dialect-both" class="px-2 py-1.5 rounded-lg font-bold bg-navy text-white transition" title="Mostrar Inglês Americano e Britânico">
+            US+UK
+          </button>
+          <button onclick="setDialectMode('us')" id="dialect-us" class="px-2 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition" title="Apenas Inglês Americano (US)">
+            🇺🇸 US
+          </button>
+          <button onclick="setDialectMode('uk')" id="dialect-uk" class="px-2 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition" title="Apenas Inglês Britânico (UK)">
+            🇬🇧 UK
+          </button>
+        </div>
+
+        <!-- Speech Rate -->
+        <select id="speech-rate" aria-label="Velocidade da pronúncia" class="hidden sm:block bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-navy">
+          <option value="0.7">🐢 0.7x</option>
+          <option value="0.95" selected>🔊 1.0x</option>
+          <option value="1.2">⚡ 1.2x</option>
+        </select>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" id="btn-dark-mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Alternar Modo Claro/Escuro" aria-label="Alternar tema">
+          <span id="dark-mode-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Bar -->
+    <div class="md:hidden flex border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 gap-2">
+      <button onclick="switchAppView('course')" id="mob-btn-course" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-navy dark:text-blue-400 shadow-xs">
+        📚 Curso (30 Lições)
+      </button>
+      <button onclick="switchAppView('studio')" id="mob-btn-studio" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+        🎬 Estúdio Áudio/Vídeo
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar: 30 Lessons Index & Credits -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 w-72 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Table of Contents (30)</span>
+          <span id="progress-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300">0/30</span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div id="progress-bar" class="bg-emeraldBrand h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="mt-3 relative">
+          <input type="text" id="lesson-search" placeholder="Buscar lição em EN ou PT..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-navy dark:text-white" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <div id="lesson-list" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Textbook Credits Footer -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
+        <p class="font-bold text-slate-700 dark:text-slate-300">American Language Press • USA</p>
+        <p>Autora: Prof. Sarah Jenkins, Ph.D.</p>
+        <p>Adaptação PT: Prof. Michael Carter, M.A.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8">
+
+      <!-- Mobile Anti-Silence Audio Diagnostic Banner -->
+      <div id="mobile-audio-banner" class="hidden mb-5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-start gap-3">
+          <span class="text-xl shrink-0 mt-0.5">📱</span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">Modo Áudio Online Automático Ativado</h3>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-800 text-amber-900 dark:text-amber-100">Anti-Silêncio</span>
+            </div>
+            <p class="text-xs text-amber-900/90 dark:text-amber-300/90 mt-0.5">
+              Seu smartphone não possui pacote de voz nativo em Inglês instalado. Ativamos a narração em nuvem para você ouvir todas as lições normalmente.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="testEnglishAudio()" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900 transition">
+            Testar Áudio 🔊
+          </button>
+          <button onclick="openVoiceHelpModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100 transition">
+            Ativar Offline
+          </button>
+          <button onclick="dismissAudioBanner()" class="p-1.5 text-amber-700 dark:text-amber-300 hover:text-amber-950 text-xs" title="Dispensar aviso">✕</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: COURSE LESSONS -->
+      <div id="view-course" class="space-y-6">
+        <!-- Lesson Header Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="lesson-number-badge" class="px-2.5 py-0.5 rounded-lg bg-navy text-white text-xs font-bold">Lesson 1 • Lição 1</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">500 Core Words Method</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-2.5">
+              <h2 id="lesson-title-us" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Good Morning!</h2>
+              <span id="lesson-title-uk" class="text-sm font-semibold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300">UK: Good Morning!</span>
+              <span id="lesson-title-ipa" class="text-sm font-mono text-crimson dark:text-red-400">/ɡʊd ˈmɔːrnɪŋ/</span>
+            </div>
+            <p id="lesson-title-pt" class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-1 font-medium">Bom dia!</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playFullDialogue()" id="btn-play-all" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-crimsonDark text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-xs transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              <span>Ouvir Diálogo Completo</span>
+            </button>
+            <button onclick="toggleLessonComplete()" id="btn-complete-lesson" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:border-emeraldBrand hover:text-emeraldBrand text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+              <span>✓ Concluir Lição</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated SVG Video Lesson Theater -->
+        <section class="bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-800">
+          <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-crimson animate-pulse"></span>
+              <span class="text-xs font-bold text-slate-200 tracking-wide uppercase">Vídeo-Aula Animada & Legendas Bilíngues</span>
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Cena Vetorial Sincronizada</span>
+          </div>
+
+          <div class="relative w-full min-h-[260px] sm:min-h-[300px] bg-gradient-to-b from-sky-100 via-blue-50 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 overflow-hidden flex flex-col justify-between">
+            <!-- Dynamic SVG Stage -->
+            <div id="svg-stage" class="w-full h-44 sm:h-52 flex items-center justify-center px-4 pt-3">
+              <!-- Populated by renderSvgStage() -->
+            </div>
+
+            <!-- Synchronized Subtitle Overlay -->
+            <div class="bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent pt-6 pb-4 px-4 sm:px-8 text-center">
+              <div id="video-speaker" class="inline-block px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold mb-1.5 border border-blue-400/30">
+                Mrs. Miller (Sra. Miller)
+              </div>
+              <div id="video-sub-us" class="text-white text-lg sm:text-2xl font-extrabold tracking-tight drop-shadow">
+                Good morning, Mr. Davis.
+              </div>
+              <div id="video-sub-uk" class="text-sky-300 text-xs sm:text-sm font-medium mt-0.5">
+                🇬🇧 UK: Good morning, Mr Davis.
+              </div>
+              <div id="video-sub-ipa" class="text-amber-300 font-mono text-xs sm:text-sm mt-0.5">
+                /ɡʊd ˈmɔːrnɪŋ, ˈmɪstər ˈdeɪvɪs/
+              </div>
+              <div id="video-sub-pt" class="text-slate-200 text-xs sm:text-sm mt-1 italic">
+                "Bom dia, Sr. Davis."
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Controls Bar -->
+          <div class="bg-slate-950 px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVideoPlay()" id="video-play-btn" class="w-9 h-9 rounded-xl bg-crimson hover:bg-crimsonDark text-white flex items-center justify-center transition" title="Play / Pause">
+                <svg id="video-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              </button>
+              <button onclick="restartVideo()" class="px-2.5 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold" title="Reiniciar cena">↺ Reiniciar</button>
+              <button onclick="stepVideoLine(-1)" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold" title="Fala anterior">⏮</button>
+              <button onclick="stepVideoLine(1)" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold" title="Próxima fala">⏭</button>
+            </div>
+
+            <!-- Timeline Progress -->
+            <div class="flex-1 min-w-[120px] flex items-center gap-3">
+              <span id="video-step-label" class="text-xs text-slate-400 font-mono">1 / 6</span>
+              <div class="flex-1 bg-slate-800 h-2 rounded-full overflow-hidden cursor-pointer" onclick="scrubVideo(event)">
+                <div id="video-progress-fill" class="bg-crimson h-full transition-all duration-300" style="width: 16%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="speakCurrentVideoLine('en')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold">
+                🔊 Inglês
+              </button>
+              <button onclick="speakCurrentVideoLine('pt')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold">
+                🔊 Português
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Pedagogical Tabs (Matching the Original Book Structure) -->
+        <div class="flex overflow-x-auto bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 gap-1">
+          <button onclick="switchLessonTab('leitura')" id="tab-leitura" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-navy dark:text-blue-400 shadow-xs transition">
+            1. Reading (Leitura)
+          </button>
+          <button onclick="switchLessonTab('vocab')" id="tab-vocab" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+            2. Words & Phrases
+          </button>
+          <button onclick="switchLessonTab('revisao')" id="tab-revisao" class="flex-1 min-w-[125px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+            3. Review (Revisão)
+          </button>
+          <button onclick="switchLessonTab('pratica')" id="tab-pratica" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+            4. Practice & Quiz
+          </button>
+        </div>
+
+        <!-- TAB 1: 1. READING (Leitura) -->
+        <div id="panel-leitura" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ouça a pronúncia nativa em Inglês (US/UK) ou a tradução em Português em cada linha.</p>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-ipa" checked onchange="renderLessonContent()" class="accent-navy rounded" />
+                <span class="font-medium text-slate-700 dark:text-slate-300">Fonética (IPA)</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-approx" checked onchange="renderLessonContent()" class="accent-navy rounded" />
+                <span class="font-medium text-slate-700 dark:text-slate-300">Pronúncia Aprox.</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-pt" checked onchange="renderLessonContent()" class="accent-navy rounded" />
+                <span class="font-medium text-slate-700 dark:text-slate-300">Português</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="dialogue-container" class="space-y-3">
+            <!-- Dialogue cards rendered here -->
+          </div>
+        </div>
+
+        <!-- TAB 2: 2. WORDS & PHRASES (Palavras e Frases) -->
+        <div id="panel-vocab" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="vocab-container">
+            <!-- Vocabulary cards rendered here -->
+          </div>
+        </div>
+
+        <!-- TAB 3: 3. REVIEW (Revisão sem apoio fonético) -->
+        <div id="panel-revisao" class="hidden space-y-4">
+          <div class="bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-navy dark:text-blue-300 text-sm">Modo Review (Leitura Direta sem Apoio)</h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Seguindo a metodologia do curso, a transcrição fonética e a tradução ficam ocultas para treinar sua leitura direta em Inglês. Clique em uma frase para revelar a dica.</p>
+            </div>
+            <button onclick="toggleRevealAllRevision()" id="btn-reveal-rev" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900 shrink-0">
+              👁️ Mostrar/Ocultar Dicas
+            </button>
+          </div>
+          <div id="revision-container" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+            <!-- Revision lines -->
+          </div>
+        </div>
+
+        <!-- TAB 4: 4. PRACTICE & QUIZ (Prática e Exercícios) -->
+        <div id="panel-pratica" class="hidden space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emeraldBrand text-white text-xs font-bold flex items-center justify-center">4</span>
+              <span>Practice Dialogue (Diálogo Complementar de Aplicação)</span>
+            </h3>
+            <div id="practice-dialogue-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base">🎯 Quiz de Compreensão da Lição</h3>
+              <span id="quiz-score" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand">Pontuação: 0</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: AUDIO / VIDEO STUDIO & BILINGUAL TRANSLATOR -->
+      <div id="view-studio" class="hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 text-xs font-bold">Laboratório Multimídia</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Estúdio de Áudio/Vídeo & Tradutor</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Carregue vídeos ou áudios locais (.mp4, .mp3, .wav), capture voz pelo microfone e gere legendas bilíngues instantâneas (Inglês US / Inglês UK / Português).</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <!-- Left: Media Player & Voice Capture -->
+            <div class="space-y-4">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">1. Player de Vídeo / Áudio Local</h3>
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900 transition shrink-0">
+                    📁 Carregar Arquivo
+                    <input type="file" id="media-upload" accept="video/*,audio/*" class="hidden" onchange="handleMediaUpload(event)" />
+                  </label>
+                </div>
+
+                <div id="uploaded-media-wrapper" class="bg-slate-950 rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center relative">
+                  <video id="custom-video-player" controls class="w-full h-full hidden"></video>
+                  <div id="media-placeholder" class="text-center p-6">
+                    <div class="text-3xl mb-2">🎞️</div>
+                    <p class="text-xs text-slate-300 font-semibold">Nenhum arquivo de vídeo ou áudio carregado.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Importe um arquivo MP4, MP3 ou WAV acima para assistir e sincronizar legendas bilíngues.</p>
+                  </div>
+                  <!-- Live Subtitle Overlay on Custom Video -->
+                  <div id="custom-video-sub-overlay" class="hidden absolute bottom-12 inset-x-4 bg-black/85 text-white p-2.5 rounded-xl text-center pointer-events-none border border-white/10">
+                    <p id="overlay-us" class="text-sm font-extrabold"></p>
+                    <p id="overlay-uk" class="text-xs text-sky-300"></p>
+                    <p id="overlay-pt" class="text-xs text-amber-200 italic"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Microphone / Speech-to-Text -->
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">2. Ditado por Voz (Microfone → Texto)</h3>
+                  <select id="mic-lang" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-medium">
+                    <option value="en-US">Falar em Inglês (US)</option>
+                    <option value="pt-BR">Falar em Português (BR)</option>
+                  </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="toggleSpeechRecognition()" id="btn-mic-record" class="px-4 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold flex items-center gap-2 hover:bg-crimsonDark transition">
+                    <span>🎙️ Iniciar Gravação</span>
+                  </button>
+                  <span id="mic-status" class="text-xs text-slate-500 dark:text-slate-400">Pronto para capturar voz...</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Bilingual Translator & TTS Output -->
+            <div class="space-y-4">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">3. Tradutor & Gerador de Pronúncia</h3>
+                  <div class="flex gap-1.5">
+                    <button onclick="fillSamplePhrase('greeting')" class="text-[11px] px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-navy">Ex: Saudação</button>
+                    <button onclick="fillSamplePhrase('school')" class="text-[11px] px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-navy">Ex: Escola</button>
+                    <button onclick="fillSamplePhrase('store')" class="text-[11px] px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-navy">Ex: Loja</button>
+                  </div>
+                </div>
+
+                <textarea id="studio-input" rows="3" placeholder="Digite ou fale em Português ou Inglês para traduzir e ouvir..." class="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-navy"></textarea>
+
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="runStudioTranslation()" class="px-4 py-2 rounded-xl bg-navy hover:bg-blue-900 text-white text-xs font-bold transition">
+                    🔄 Traduzir (EN-US / EN-UK / PT)
+                  </button>
+                  <button onclick="syncToCustomVideo()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    📺 Exibir como Legenda no Vídeo
+                  </button>
+                </div>
+
+                <!-- Results Boxes -->
+                <div class="space-y-2.5 pt-2">
+                  <!-- American English -->
+                  <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-navy dark:text-blue-400">🇺🇸 American English (US)</span>
+                      <button onclick="speakText(document.getElementById('res-us').innerText, 'en-US')" class="text-xs px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 font-bold hover:bg-navy hover:text-white transition">🔊 Ouvir (US)</button>
+                    </div>
+                    <p id="res-us" class="text-base font-bold text-slate-900 dark:text-white">Hello, it is very nice to meet you!</p>
+                    <p id="res-ipa" class="text-xs font-mono text-slate-500 mt-0.5">/həˈloʊ, ɪt ɪz ˈvɛri naɪs tu miːt juː/</p>
+                  </div>
+
+                  <!-- British English -->
+                  <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-crimson dark:text-red-400">🇬🇧 British English (UK)</span>
+                      <button onclick="speakText(document.getElementById('res-uk').innerText, 'en-GB')" class="text-xs px-2.5 py-0.5 rounded-lg bg-red-50 dark:bg-red-950 text-crimson dark:text-red-300 font-bold hover:bg-crimson hover:text-white transition">🔊 Ouvir (UK)</button>
+                    </div>
+                    <p id="res-uk" class="text-base font-bold text-slate-900 dark:text-white">Hello, it is very nice to meet you!</p>
+                  </div>
+
+                  <!-- Portuguese -->
+                  <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldBrand">🇧🇷 Português (Tradução)</span>
+                      <button onclick="speakText(document.getElementById('res-pt').innerText, 'pt-BR')" class="text-xs px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand font-bold hover:bg-emeraldBrand hover:text-white transition">🔊 Ouvir (PT)</button>
+                    </div>
+                    <p id="res-pt" class="text-sm font-medium text-slate-800 dark:text-slate-200">Olá, é um grande prazer conhecê-lo!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Word Detail & Orthography Modal -->
+  <div id="word-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-navy dark:text-blue-400">Ficha de Vocabulário (Word Card)</span>
+        <button onclick="closeWordModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-blue-50/60 dark:bg-blue-950/40 rounded-xl p-4 border border-blue-200/70 dark:border-blue-800">
+          <span class="text-[10px] font-bold uppercase text-navy dark:text-blue-300 block mb-1">🇺🇸 American (US)</span>
+          <div id="modal-word-us" class="text-2xl font-extrabold text-slate-900 dark:text-white">color</div>
+        </div>
+        <div class="bg-red-50/60 dark:bg-red-950/40 rounded-xl p-4 border border-red-200/70 dark:border-red-800">
+          <span class="text-[10px] font-bold uppercase text-crimson dark:text-red-300 block mb-1">🇬🇧 British (UK)</span>
+          <div id="modal-word-uk" class="text-2xl font-extrabold text-slate-900 dark:text-white">colour</div>
+        </div>
+      </div>
+      <div class="text-center space-y-1">
+        <div id="modal-word-ipa" class="text-base font-mono font-bold text-crimson dark:text-red-400">/ˈkʌlər/</div>
+        <div id="modal-word-approx" class="text-xs text-slate-500">Pronúncia aproximada: "câ-lâr"</div>
+        <div id="modal-word-pt" class="text-base font-bold text-slate-900 dark:text-white pt-1">Cor</div>
+        <p id="modal-word-syllables" class="text-xs text-slate-500">Sílabas e Classe: col·or (substantivo)</p>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl space-y-1 border border-slate-200/70 dark:border-slate-700">
+        <span class="text-[11px] font-bold text-slate-500">Frase Exemplo do Livro:</span>
+        <p id="modal-ex-en" class="font-bold text-sm text-slate-900 dark:text-white"></p>
+        <p id="modal-ex-pt" class="text-xs text-slate-600 dark:text-slate-300 italic"></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="speakModalWord('en-US')" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-blue-900">🔊 Pronunciar (US)</button>
+        <button onclick="speakModalWord('en-GB')" class="flex-1 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold hover:bg-crimsonDark">🔊 Pronunciar (UK)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Audio Diagnostic & Offline Setup Modal -->
+  <div id="voice-help-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔊</span>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Diagnóstico & Configuração de Áudio</h3>
+        </div>
+        <button onclick="closeVoiceHelpModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+
+      <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3.5 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Status Atual do Motor:</span>
+          <span id="modal-voice-status" class="font-bold text-emeraldBrand text-right">Verificando...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Vozes em Inglês Detectadas:</span>
+          <span id="modal-voice-list" class="font-mono text-slate-700 dark:text-slate-200 text-right">Nenhuma</span>
+        </div>
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-700">
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-900 dark:text-white">
+            <input type="checkbox" id="force-online-tts" onchange="toggleForceOnlineTTS(this.checked)" class="accent-navy rounded" />
+            <span>Forçar Áudio Online (Nuvem)</span>
+          </label>
+          <button onclick="testEnglishAudio()" class="px-3 py-1.5 rounded-lg bg-navy text-white font-bold hover:bg-blue-900 transition">
+            ▶ Testar Pronúncia
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+        <h4 class="font-bold text-slate-900 dark:text-white text-sm">Como funciona o sistema Anti-Silêncio em Smartphones?</h4>
+        <p class="leading-relaxed">
+          Em celulares Android (como Samsung Galaxy A05 e similares), quando o pacote de voz nativo em Inglês não está baixado no aparelho, este aplicativo ativa automaticamente a narração online em nuvem para garantir que você nunca fique sem áudio.
+        </p>
+
+        <div class="bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl p-3.5 space-y-1.5">
+          <h5 class="font-bold text-navy dark:text-blue-300 text-xs">📲 Como baixar a voz em Inglês para usar Offline (Android):</h5>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Abra as <strong>Configurações</strong> do smartphone.</li>
+            <li>Vá em <strong>Gerenciamento geral</strong> &gt; <strong>Conversão de texto em voz</strong>.</li>
+            <li>Em <em>Mecanismo preferencial</em>, selecione <strong>Reconhecimento e síntese de voz do Google</strong>.</li>
+            <li>Toque na <strong>engrenagem (⚙️)</strong> ao lado &gt; <strong>Instalar dados de voz</strong>.</li>
+            <li>Baixe <strong>Inglês (Estados Unidos)</strong> e <strong>Inglês (Reino Unido)</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeVoiceHelpModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Player for Online TTS Fallback -->
+  <audio id="online-tts-audio" preload="none" class="hidden"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. AMERICAN (US) <-> BRITISH (UK) SPELLING & LEXICON CONVERTER
+    // =========================================================================
+    const US_TO_UK_MAP = {
+      'color': 'colour', 'colors': 'colours', 'favorite': 'favourite', 'honor': 'honour',
+      'center': 'centre', 'theater': 'theatre', 'meter': 'metre', 'meters': 'metres',
+      'kilometer': 'kilometre', 'traveling': 'travelling', 'canceled': 'cancelled',
+      'program': 'programme', 'check': 'cheque', 'catalog': 'catalogue', 'dialog': 'dialogue',
+      'practice': 'practise', 'license': 'licence', 'defense': 'defence', 'offense': 'offence',
+      'gray': 'grey', 'mom': 'mum', 'apartment': 'flat', 'elevator': 'lift',
+      'subway': 'underground', 'truck': 'lorry', 'vacation': 'holiday', 'fall': 'autumn',
+      'cookie': 'biscuit', 'cookies': 'biscuits', 'french fries': 'chips', 'sneakers': 'trainers',
+      'sweater': 'jumper', 'pants': 'trousers', 'cell phone': 'mobile phone',
+      'Mr.': 'Mr', 'Mrs.': 'Mrs', 'Ms.': 'Ms', 'Dr.': 'Dr', 'St.': 'St'
+    };
+
+    function toBritishEnglish(text) {
+      if (!text) return '';
+      let res = text;
+      for (const [us, uk] of Object.entries(US_TO_UK_MAP)) {
+        const escaped = us.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b${escaped}(?=\\b|\\s|,|\\?|!|$)`, 'g');
+        res = res.replace(regex, uk);
+        // Capitalized version
+        const capUs = us.charAt(0).toUpperCase() + us.slice(1);
+        const capUk = uk.charAt(0).toUpperCase() + uk.slice(1);
+        const capRegex = new RegExp(`\\b${capUs.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\b|\\s|,|\\?|!|$)`, 'g');
+        res = res.replace(capRegex, capUk);
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // 2. COMPLETE 30-LESSON CURRICULUM DATA (USA Everyday Contexts)
+    // =========================================================================
+    const FULL_INDEX = [
+      { id: 1, en: 'Good Morning!', ipa: '/ɡʊd ˈmɔːrnɪŋ/', pt: 'Bom dia!' },
+      { id: 2, en: 'How Are You?', ipa: '/haʊ ɑːr juː/', pt: 'Como vai você?' },
+      { id: 3, en: 'What Is This?', ipa: '/wʌt ɪz ðɪs/', pt: 'O que é isso?' },
+      { id: 4, en: 'Where Are You Going?', ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/', pt: 'Para onde você vai?' },
+      { id: 5, en: 'Who Is the Teacher?', ipa: '/huː ɪz ðə ˈtiːtʃər/', pt: 'Quem é o professor?' },
+      { id: 6, en: 'How Many Students?', ipa: '/haʊ ˈmɛni ˈstuːdənts/', pt: 'Quantos alunos?' },
+      { id: 7, en: 'The School Is Really Big', ipa: '/ðə skuːl ɪz ˈriːəli bɪɡ/', pt: 'A escola é realmente grande' },
+      { id: 8, en: 'Almost the Same', ipa: '/ˈɔːlmoʊst ðə seɪm/', pt: 'Quase igual' },
+      { id: 9, en: 'Introductions', ipa: '/ˌɪntrəˈdʌkʃənz/', pt: 'Apresentações' },
+      { id: 10, en: 'How Long Have You Studied?', ipa: '/haʊ lɔːŋ hæv juː ˈstʌdid/', pt: 'Por quanto tempo você estudou?' },
+      { id: 11, en: 'How Many Times a Week?', ipa: '/haʊ ˈmɛni taɪmz ə wiːk/', pt: 'Quantas vezes por semana?' },
+      { id: 12, en: 'Sing English Songs', ipa: '/sɪŋ ˈɪŋɡlɪʃ sɔːŋz/', pt: 'Cante músicas em inglês' },
+      { id: 13, en: 'What Date Is the Day After Tomorrow?', ipa: '/wʌt deɪt ɪz ðə deɪ ˈæftər təˈmɔːroʊ/', pt: 'Que dia será depois de amanhã?' },
+      { id: 14, en: 'At Your Convenience', ipa: '/æt jʊr kənˈviːniəns/', pt: 'De acordo com a sua conveniência' },
+      { id: 15, en: 'Do You Like Drawing?', ipa: '/duː juː laɪk ˈdrɔːɪŋ/', pt: 'Você gosta de desenhar?' },
+      { id: 16, en: 'Where Can We Buy Them?', ipa: '/wɛr kæn wiː baɪ ðɛm/', pt: 'Onde podemos comprá-los?' },
+      { id: 17, en: 'How Much Is Each One?', ipa: '/haʊ mʌtʃ ɪz iːtʃ wʌn/', pt: 'Quanto custa cada um?' },
+      { id: 18, en: 'Running Out of Time', ipa: '/ˈrʌnɪŋ aʊt əv taɪm/', pt: 'Não dá mais tempo' },
+      { id: 19, en: 'Sorry to Keep You Waiting', ipa: '/ˈsɑːri tu kiːp juː ˈweɪtɪŋ/', pt: 'Desculpe por deixá-los esperando' },
+      { id: 20, en: 'Give It a Try', ipa: '/ɡɪv ɪt ə traɪ/', pt: 'Tente por favor' },
+      { id: 21, en: 'Making a Phone Call', ipa: '/ˈmeɪkɪŋ ə foʊn kɔːl/', pt: 'Dar um telefonema' },
+      { id: 22, en: 'Waiting for His Call Back', ipa: '/ˈweɪtɪŋ fɔːr hɪz kɔːl bæk/', pt: 'Esperando que ele retorne o telefonema' },
+      { id: 23, en: "Why Can't I Get Through?", ipa: '/waɪ kænt aɪ ɡɛt θruː/', pt: 'Por que não consigo fazer a ligação?' },
+      { id: 24, en: 'There Are Six People in My Family', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/', pt: 'Há seis pessoas na minha família' },
+      { id: 25, en: 'Come Visit My House', ipa: '/kʌm ˈvɪzɪt maɪ haʊs/', pt: 'Venha à minha casa' },
+      { id: 26, en: 'Getting Lost', ipa: '/ˈɡɛtɪŋ lɔːst/', pt: 'Estar perdido' },
+      { id: 27, en: 'How Do I Get There?', ipa: '/haʊ duː aɪ ɡɛt ðɛr/', pt: 'Como eu chego até lá?' },
+      { id: 28, en: 'Buying Clothes', ipa: '/ˈbaɪɪŋ kloʊðz/', pt: 'Comprando roupas' },
+      { id: 29, en: 'Going to the Beach', ipa: '/ˈɡoʊɪŋ tu ðə biːtʃ/', pt: 'Indo para a praia' },
+      { id: 30, en: 'How Old Are Your Kids?', ipa: '/haʊ oʊld ɑːr jʊr kɪdz/', pt: 'Quantos anos têm os seus filhos?' }
+    ];
+
+    const LESSONS_DATA = [
+      {
+        id: 1,
+        en: 'Good Morning!',
+        ipa: '/ɡʊd ˈmɔːrnɪŋ/',
+        pt: 'Bom dia!',
+        sceneType: 'morning_bike',
+        dialogue: [
+          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'Good morning, Mr. Davis.', ipa: '/ɡʊd ˈmɔːrnɪŋ, ˈmɪstər ˈdeɪvɪs/', approx: 'Gúd mór-nin, Mís-târ Dêi-vis.', pt: 'Bom dia, Sr. Davis.' },
+          { speaker: 'Mr. Davis (Sr. Davis)', en: 'Morning, Mrs. Miller, good morning.', ipa: '/ˈmɔːrnɪŋ, ˈmɪsɪz ˈmɪlər, ɡʊd ˈmɔːrnɪŋ/', approx: 'Mór-nin, Mí-siz Mí-lâr, gúd mór-nin.', pt: 'Bom dia, Sra. Miller, bom dia.' },
+          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'How are you?', ipa: '/haʊ ɑːr juː/', approx: 'Ráu ár iú?', pt: 'Como está?' },
+          { speaker: 'Mr. Davis (Sr. Davis)', en: 'I am very well, thank you.', ipa: '/aɪ æm ˈvɛri wɛl, θæŋk juː/', approx: 'Ai ém vé-ri uél, thénk iú.', pt: 'Eu estou muito bem, obrigado.' },
+          { speaker: 'Mrs. Miller (Sra. Miller)', en: 'How is Mrs. Davis?', ipa: '/haʊ ɪz ˈmɪsɪz ˈdeɪvɪs/', approx: 'Ráu iz Mí-siz Dêi-vis?', pt: 'Como está a Sra. Davis?' },
+          { speaker: 'Mr. Davis (Sr. Davis)', en: 'She is very well, thank you.', ipa: '/ʃiː ɪz ˈvɛri wɛl, θæŋk juː/', approx: 'Xí iz vé-ri uél, thénk iú.', pt: 'Ela está muito bem, obrigado.' }
+        ],
+        vocab: [
+          { word: 'Mr.', ipa: '/ˈmɪstər/', approx: 'Mís-târ', pos: 'título / subst.', pt: 'Senhor (Sr.)', syllables: 'Mis·ter (2 sílabas)', exEn: 'Good morning, Mr. Davis.', exPt: 'Bom dia, Sr. Davis.' },
+          { word: 'Mrs.', ipa: '/ˈmɪsɪz/', approx: 'Mí-siz', pos: 'título / subst.', pt: 'Senhora (Sra.)', syllables: 'Mis·tress (2 sílabas)', exEn: 'Mrs. Miller is very well.', exPt: 'A Sra. Miller está muito bem.' },
+          { word: 'morning', ipa: '/ˈmɔːrnɪŋ/', approx: 'mór-nin', pos: 'substantivo', pt: 'manhã; bom dia', syllables: 'morn·ing (2 sílabas)', exEn: 'Good morning, Emily!', exPt: 'Bom dia, Emily!' },
+          { word: 'very well', ipa: '/ˈvɛri wɛl/', approx: 'vé-ri uél', pos: 'locução adv.', pt: 'muito bem', syllables: 'ver·y well', exEn: 'I am very well today.', exPt: 'Eu estou muito bem hoje.' },
+          { word: 'thank you', ipa: '/θæŋk juː/', approx: 'thénk iú', pos: 'expressão', pt: 'obrigado(a)', syllables: 'thank you', exEn: 'Thank you very much.', exPt: 'Muito obrigado(a).' }
+        ],
+        practice: [
+          { speaker: 'David Brown', en: 'Good morning, Emily.', ipa: '/ɡʊd ˈmɔːrnɪŋ, ˈɛməli/', pt: 'Bom dia, Emily.' },
+          { speaker: 'Emily Wilson', en: 'Morning, David, good morning.', ipa: '/ˈmɔːrnɪŋ, ˈdeɪvɪd, ɡʊd ˈmɔːrnɪŋ/', pt: 'Bom dia, David, bom dia.' },
+          { speaker: 'David Brown', en: 'How are you?', ipa: '/haʊ ɑːr juː/', pt: 'Como vai?' },
+          { speaker: 'Emily Wilson', en: 'I am very well, thank you.', ipa: '/aɪ æm ˈvɛri wɛl, θæŋk juː/', pt: 'Eu estou muito bem, obrigada.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Bom dia, Sr. Davis" em inglês?', opts: ['Good morning, Mr. Davis.', 'Thank you, Mrs. Miller.', 'How is Mrs. Davis?'], ans: 0 },
+          { q: 'Qual é a resposta correta para "How are you?"?', opts: ['She is Mrs. Miller.', 'I am very well, thank you.', 'Good morning!'], ans: 1 }
+        ]
+      },
+      {
+        id: 2,
+        en: 'How Are You?',
+        ipa: '/haʊ ɑːr juː/',
+        pt: 'Como vai você?',
+        sceneType: 'street_chat',
+        dialogue: [
+          { speaker: 'Mr. Davis (Sr. Davis)', en: 'Hello, Mr. Miller. How are you?', ipa: '/həˈloʊ, ˈmɪstər ˈmɪlər. haʊ ɑːr juː/', approx: 'Rê-lôu, Mís-târ Mí-lâr. Ráu ár iú?', pt: 'Olá, Sr. Miller. Como vai você?' },
+          { speaker: 'Mr. Miller (Sr. Miller)', en: 'Hello, Mr. Davis. Are you busy?', ipa: '/həˈloʊ, ˈmɪstər ˈdeɪvɪs. ɑːr juː ˈbɪzi/', approx: 'Rê-lôu, Mís-târ Dêi-vis. Ár iú bí-zi?', pt: 'Olá, Sr. Davis. Você está ocupado?' },
+          { speaker: 'Mr. Davis (Sr. Davis)', en: 'I am very busy. And you?', ipa: '/aɪ æm ˈvɛri ˈbɪzi. ænd juː/', approx: 'Ai ém vé-ri bí-zi. Énd iú?', pt: 'Estou muito ocupado. E você?' },
+          { speaker: 'Mr. Miller (Sr. Miller)', en: 'I am not busy. Neither of us is too busy.', ipa: '/aɪ æm nɑːt ˈbɪzi. ˈniːðər əv ʌs ɪz tuː ˈbɪzi/', approx: 'Ai ém nót bí-zi. Ní-dhâr óv âs iz tú bí-zi.', pt: 'Não estou ocupado. Nenhum de nós está ocupado demais.' }
+        ],
+        vocab: [
+          { word: 'busy', ipa: '/ˈbɪzi/', approx: 'bí-zi', pos: 'adjetivo', pt: 'ocupado(a), atarefado(a)', syllables: 'bus·y (2 sílabas)', exEn: 'I am very busy today.', exPt: 'Estou muito ocupado hoje.' },
+          { word: 'not', ipa: '/nɑːt/', approx: 'nót', pos: 'advérbio', pt: 'não (negação)', syllables: 'not (1 sílaba)', exEn: 'She is not busy.', exPt: 'Ela não está ocupada.' },
+          { word: 'too', ipa: '/tuː/', approx: 'tú', pos: 'advérbio', pt: 'também; demais', syllables: 'too (1 sílaba)', exEn: 'He is busy too.', exPt: 'Ele também está ocupado.' },
+          { word: 'we / us', ipa: '/wiː / ʌs/', approx: 'uí / âs', pos: 'pronome', pt: 'nós', syllables: 'we / us', exEn: 'We are all very well.', exPt: 'Nós estamos todos muito bem.' }
+        ],
+        practice: [
+          { speaker: 'Mrs. Davis', en: 'Hello, Mr. Miller. Are you busy?', ipa: '/həˈloʊ, ˈmɪstər ˈmɪlər. ɑːr juː ˈbɪzi/', pt: 'Olá, Sr. Miller. Você está ocupado?' },
+          { speaker: 'Mr. Miller', en: 'I am not too busy, and you?', ipa: '/aɪ æm nɑːt tuː ˈbɪzi, ænd juː/', pt: 'Não estou muito ocupado, e você?' },
+          { speaker: 'Mrs. Davis', en: 'We are all very busy!', ipa: '/wiː ɑːr ɔːl ˈvɛri ˈbɪzi/', pt: 'Estamos todos muito ocupados!' }
+        ],
+        quiz: [
+          { q: 'O que significa "I am very busy"?', opts: ['Eu estou muito ocupado', 'Eu não estou cansado', 'Quem é você?'], ans: 0 },
+          { q: 'Qual palavra significa "ocupado"?', opts: ['well', 'busy', 'morning'], ans: 1 }
+        ]
+      },
+      {
+        id: 3,
+        en: 'What Is This?',
+        ipa: '/wʌt ɪz ðɪs/',
+        pt: 'O que é isso?',
+        sceneType: 'classroom',
+        dialogue: [
+          { speaker: 'James Taylor', en: 'What is this?', ipa: '/wʌt ɪz ðɪs/', approx: 'Uót iz dhís?', pt: 'O que é isso?' },
+          { speaker: 'Sarah Jenkins', en: 'This is a pen.', ipa: '/ðɪs ɪz ə pɛn/', approx: 'Dhís iz â pén.', pt: 'Isto é uma caneta.' },
+          { speaker: 'James Taylor', en: 'What kind of pen is this?', ipa: '/wʌt kaɪnd əv pɛn ɪz ðɪs/', approx: 'Uót káind óv pén iz dhís?', pt: 'Que tipo de caneta é essa?' },
+          { speaker: 'Sarah Jenkins', en: 'This is a fountain pen. And that is an English book.', ipa: '/ðɪs ɪz ə ˈfaʊntən pɛn. ænd ðæt ɪz ən ˈɪŋɡlɪʃ bʊk/', approx: 'Dhís iz â fáun-tân pén. Énd dhét iz ân Ín-glix búk.', pt: 'Esta é uma caneta-tinteiro. E aquele é um livro de inglês.' }
+        ],
+        vocab: [
+          { word: 'this', ipa: '/ðɪs/', approx: 'dhís', pos: 'pronome', pt: 'este, esta, isto', syllables: 'this (1 sílaba)', exEn: 'This is a book.', exPt: 'Isto é um livro.' },
+          { word: 'that', ipa: '/ðæt/', approx: 'dhét', pos: 'pronome', pt: 'aquele, aquela, aquilo', syllables: 'that (1 sílaba)', exEn: 'That is a pencil.', exPt: 'Aquilo é um lápis.' },
+          { word: 'pen / pencil', ipa: '/pɛn / ˈpɛnsəl/', approx: 'pén / pén-sâl', pos: 'substantivo', pt: 'caneta / lápis', syllables: 'pen / pen·cil', exEn: 'I write with a blue pen.', exPt: 'Eu escrevo com uma caneta azul.' },
+          { word: 'book', ipa: '/bʊk/', approx: 'búk', pos: 'substantivo', pt: 'livro', syllables: 'book (1 sílaba)', exEn: 'These two books are English books.', exPt: 'Estes dois livros são de inglês.' }
+        ],
+        practice: [
+          { speaker: 'James', en: 'What are those three books?', ipa: '/wʌt ɑːr ðoʊz θriː bʊks/', pt: 'Que tipos de livros são aqueles três?' },
+          { speaker: 'Sarah', en: 'Those three books are American history books.', ipa: '/ðoʊz θriː bʊks ɑːr əˈmɛrɪkən ˈhɪstəri bʊks/', pt: 'Aqueles três são livros de história americana.' }
+        ],
+        quiz: [
+          { q: 'Como se pergunta "O que é isso?" em inglês?', opts: ['Where are you going?', 'What is this?', 'Who is the teacher?'], ans: 1 }
+        ]
+      },
+      {
+        id: 4,
+        en: 'Where Are You Going?',
+        ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/',
+        pt: 'Para onde você vai?',
+        sceneType: 'school_gate',
+        dialogue: [
+          { speaker: 'Emily Wilson', en: 'Where are you going?', ipa: '/wɛr ɑːr juː ˈɡoʊɪŋ/', approx: 'Uér ár iú gôu-in?', pt: 'Para onde você vai?' },
+          { speaker: 'David Brown', en: 'I am going to school to study English.', ipa: '/aɪ æm ˈɡoʊɪŋ tu skuːl tu ˈstʌdi ˈɪŋɡlɪʃ/', approx: 'Ai ém gôu-in tú skúul tú stâ-di Ín-glix.', pt: 'Vou à escola para estudar inglês.' },
+          { speaker: 'Emily Wilson', en: 'Is Mr. Carter going to study English too?', ipa: '/ɪz ˈmɪstər ˈkɑːrtər ˈɡoʊɪŋ tu ˈstʌdi ˈɪŋɡlɪʃ tuː/', approx: 'Iz Mís-târ Kár-târ gôu-in tú stâ-di Ín-glix tú?', pt: 'O Sr. Carter também vai estudar inglês?' },
+          { speaker: 'David Brown', en: 'No, he is going to teach English. He is the teacher, and we are students.', ipa: '/noʊ, hiː ɪz ˈɡoʊɪŋ tu tiːtʃ ˈɪŋɡlɪʃ/', approx: 'Nôu, rí iz gôu-in tú títch Ín-glix.', pt: 'Não, ele vai ensinar inglês. Ele é o professor e nós somos alunos.' }
+        ],
+        vocab: [
+          { word: 'school', ipa: '/skuːl/', approx: 'skúul', pos: 'substantivo', pt: 'escola', syllables: 'school (1 sílaba)', exEn: 'I go to school every day.', exPt: 'Eu vou para a escola todos os dias.' },
+          { word: 'study / learn', ipa: '/ˈstʌdi / lɜːrn/', approx: 'stâ-di / lârn', pos: 'verbo', pt: 'estudar / aprender', syllables: 'stud·y / learn', exEn: 'We study English together.', exPt: 'Nós estudamos inglês juntos.' },
+          { word: 'teach', ipa: '/tiːtʃ/', approx: 'títch', pos: 'verbo', pt: 'ensinar, lecionar', syllables: 'teach (1 sílaba)', exEn: 'Prof. Jenkins teaches English.', exPt: 'A Profª Jenkins ensina inglês.' },
+          { word: 'teacher / student', ipa: '/ˈtiːtʃər / ˈstuːdənt/', approx: 'tí-tchâr / stú-dânt', pos: 'substantivo', pt: 'professor(a) / estudante', syllables: 'teach·er / stu·dent', exEn: 'He is a teacher and we are students.', exPt: 'Ele é professor e nós somos alunos.' }
+        ],
+        practice: [
+          { speaker: 'Emily', en: 'What are you going to do at school?', ipa: '/wʌt ɑːr juː ˈɡoʊɪŋ tu duː æt skuːl/', pt: 'O que você vai fazer na escola?' },
+          { speaker: 'David', en: 'I am going to school to practice speaking English.', ipa: '/aɪ æm ˈɡoʊɪŋ tu skuːl tu ˈpræktɪs ˈspiːkɪŋ ˈɪŋɡlɪʃ/', pt: 'Vou à escola para praticar conversação em inglês.' }
+        ],
+        quiz: [
+          { q: 'Qual verbo significa "ensinar"?', opts: ['study', 'teach', 'go'], ans: 1 }
+        ]
+      },
+      {
+        id: 9,
+        en: 'Introductions',
+        ipa: '/ˌɪntrəˈdʌkʃənz/',
+        pt: 'Apresentações',
+        sceneType: 'street_chat',
+        dialogue: [
+          { speaker: 'Michael Carter', en: 'May I ask your last name?', ipa: '/meɪ aɪ æsk jʊr læst neɪm/', approx: 'Mêi ai ésk iór lést nêim?', pt: 'Posso perguntar seu sobrenome?' },
+          { speaker: 'David Brown', en: 'My last name is Brown. My first name is David.', ipa: '/maɪ læst neɪm ɪz braʊn. maɪ fɜːrst neɪm ɪz ˈdeɪvɪd/', approx: 'Mai lést nêim iz Bráun. Mai fârst nêim iz Dêi-vid.', pt: 'Meu sobrenome é Brown. Meu primeiro nome é David.' },
+          { speaker: 'David Brown', en: 'Come, let me introduce you. Mrs. Miller, this is Mr. Carter.', ipa: '/kʌm, lɛt miː ˌɪntrəˈduːs juː/', approx: 'Kâm, lét mí in-trâ-dús iú.', pt: 'Venham, deixe-me apresentá-los. Sra. Miller, este é o Sr. Carter.' },
+          { speaker: 'Mrs. Miller', en: 'Very nice to meet you!', ipa: '/ˈvɛri naɪs tu miːt juː/', approx: 'Vé-ri náis tú mít iú!', pt: 'Muito prazer em conhecê-lo!' }
+        ],
+        vocab: [
+          { word: 'introduce', ipa: '/ˌɪntrəˈduːs/', approx: 'in-trâ-dús', pos: 'verbo', pt: 'apresentar (alguém)', syllables: 'in·tro·duce (3 sílabas)', exEn: 'Let me introduce my friend.', exPt: 'Deixe-me apresentar meu amigo.' },
+          { word: 'last name', ipa: '/læst neɪm/', approx: 'lést nêim', pos: 'substantivo', pt: 'sobrenome', syllables: 'last name', exEn: 'Her last name is Jenkins.', exPt: 'O sobrenome dela é Jenkins.' },
+          { word: 'nice to meet you', ipa: '/naɪs tu miːt juː/', approx: 'náis tú mít iú', pos: 'expressão', pt: 'prazer em conhecê-lo(a)', syllables: 'nice to meet you', exEn: 'It is very nice to meet you.', exPt: 'É um grande prazer conhecê-lo.' }
+        ],
+        practice: [
+          { speaker: 'Michael', en: 'I am a new student here.', ipa: '/aɪ æm ə nuː ˈstuːdənt hɪr/', pt: 'Sou um aluno novo aqui.' },
+          { speaker: 'Emily', en: 'Welcome! Nice to meet you.', ipa: '/ˈwɛlkəm! naɪs tu miːt juː/', pt: 'Bem-vindo! Prazer em conhecê-lo.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Prazer em conhecê-lo" em inglês?', opts: ['Nice to meet you!', 'How much is it?', 'See you tomorrow!'], ans: 0 }
+        ]
+      },
+      {
+        id: 17,
+        en: 'How Much Is Each One?',
+        ipa: '/haʊ mʌtʃ ɪz iːtʃ wʌn/',
+        pt: 'Quanto custa cada um?',
+        sceneType: 'store_counter',
+        dialogue: [
+          { speaker: 'Customer (Emily)', en: 'Excuse me, how much is one notebook?', ipa: '/ɪkˈskjuːz miː, haʊ mʌtʃ ɪz wʌn ˈnoʊtbʊk/', approx: 'Eks-kiúz mí, ráu mâtch iz uân nôut-búk?', pt: 'Com licença, quanto custa cada caderno?' },
+          { speaker: 'Clerk (James)', en: 'This kind of notebook is fifteen dollars each.', ipa: '/ðɪs kaɪnd əv ˈnoʊtbʊk ɪz ˌfɪfˈtiːn ˈdɑːlərz iːtʃ/', approx: 'Dhís káind óv nôut-búk iz fif-tín dó-lârz ítch.', pt: 'Este tipo de caderno custa quinze dólares cada.' },
+          { speaker: 'Customer (Emily)', en: 'Fifteen dollars? That is too expensive. Do you have a cheaper one?', ipa: '/ˈfɪftiːn ˈdɑːlərz? ðæt ɪz tuː ɪkˈspɛnsɪv/', approx: 'Fif-tín dó-lârz? Dhét iz tú eks-pén-siv.', pt: 'Quinze dólares? Está muito caro. Vocês têm um mais barato?' },
+          { speaker: 'Clerk (James)', en: 'Yes, this one is five dollars. Two cost ten dollars in total. Here is your change.', ipa: '/jɛs, ðɪs wʌn ɪz faɪv ˈdɑːlərz/', approx: 'Iés, dhís uân iz fáiv dó-lârz.', pt: 'Sim, este custa cinco dólares. Dois custam dez dólares no total. Aqui está seu troco.' }
+        ],
+        vocab: [
+          { word: 'how much', ipa: '/haʊ mʌtʃ/', approx: 'ráu mâtch', pos: 'interrogativo', pt: 'quanto custa / quanto', syllables: 'how much', exEn: 'How much is this book?', exPt: 'Quanto custa este livro?' },
+          { word: 'expensive', ipa: '/ɪkˈspɛnsɪv/', approx: 'eks-pén-siv', pos: 'adjetivo', pt: 'caro(a)', syllables: 'ex·pen·sive (3 sílabas)', exEn: 'This coat is too expensive.', exPt: 'Este casaco é caro demais.' },
+          { word: 'cheap / cheaper', ipa: '/tʃiːp / ˈtʃiːpər/', approx: 'tchíp / tchí-pâr', pos: 'adjetivo', pt: 'barato / mais barato', syllables: 'cheap·er (2 sílabas)', exEn: 'We also have cheaper pens.', exPt: 'Também temos canetas mais baratas.' },
+          { word: 'change', ipa: '/tʃeɪndʒ/', approx: 'tchêindj', pos: 'substantivo', pt: 'troco; dinheiro trocado', syllables: 'change (1 sílaba)', exEn: 'Here is your ten-dollar change.', exPt: 'Aqui estão seus dez dólares de troco.' }
+        ],
+        practice: [
+          { speaker: 'David', en: 'How much did you spend in total?', ipa: '/haʊ mʌtʃ dɪd juː spɛnd ɪn ˈtoʊtəl/', pt: 'Quanto você gastou no total?' },
+          { speaker: 'Emily', en: 'I spent twenty dollars in total.', ipa: '/aɪ spɛnt ˈtwɛnti ˈdɑːlərz ɪn ˈtoʊtəl/', pt: 'Gastei vinte dólares no total.' }
+        ],
+        quiz: [
+          { q: 'Qual é o oposto de "expensive" (caro)?', opts: ['cheap (barato)', 'total (total)', 'dollar (dólar)'], ans: 0 }
+        ]
+      },
+      {
+        id: 21,
+        en: 'Making a Phone Call',
+        ipa: '/ˈmeɪkɪŋ ə foʊn kɔːl/',
+        pt: 'Dar um telefonema',
+        sceneType: 'phone_call',
+        dialogue: [
+          { speaker: 'Emily Wilson', en: 'Hello, may I speak to Mr. Davis, please?', ipa: '/həˈloʊ, meɪ aɪ spiːk tu ˈmɪstər ˈdeɪvɪs, pliːz/', approx: 'Rê-lôu, mêi ai spík tú Mís-târ Dêi-vis, plíz?', pt: 'Alô, posso falar com o Sr. Davis, por favor?' },
+          { speaker: 'Mr. Davis', en: 'Speaking. This is David Davis.', ipa: '/ˈspiːkɪŋ. ðɪs ɪz ˈdeɪvɪd ˈdeɪvɪs/', approx: 'Spí-kin. Dhís iz Dêi-vid Dêi-vis.', pt: 'É ele mesmo. Aqui é David Davis.' },
+          { speaker: 'Emily Wilson', en: 'Do you know the manager’s phone number?', ipa: '/duː juː noʊ ðə ˈmænɪdʒərz foʊn ˈnʌmbər/', approx: 'Dú iú nôu dhâ mé-ni-djârz fôun nâm-bâr?', pt: 'Você sabe o número de telefone do gerente?' },
+          { speaker: 'Mr. Davis', en: 'Hold on, let me check. His number is 555-0194.', ipa: '/hoʊld ɑːn, lɛt miː tʃɛk/', approx: 'Rôuld ón, lét mí tchék.', pt: 'Espere um pouco, deixe-me verificar. O número dele é 555-0194.' }
+        ],
+        vocab: [
+          { word: 'phone call', ipa: '/foʊn kɔːl/', approx: 'fôun kól', pos: 'substantivo', pt: 'ligação telefônica', syllables: 'phone call', exEn: 'I need to make a phone call.', exPt: 'Preciso fazer uma ligação.' },
+          { word: 'phone number', ipa: '/foʊn ˈnʌmbər/', approx: 'fôun nâm-bâr', pos: 'substantivo', pt: 'número de telefone', syllables: 'phone num·ber', exEn: 'What is your phone number?', exPt: 'Qual é o seu número de telefone?' },
+          { word: 'hold on', ipa: '/hoʊld ɑːn/', approx: 'rôuld ón', pos: 'phrasal verb', pt: 'aguardar na linha', syllables: 'hold on', exEn: 'Please hold on a moment.', exPt: 'Por favor, aguarde um momento.' }
+        ],
+        practice: [
+          { speaker: 'James', en: 'Who are you calling?', ipa: '/huː ɑːr juː ˈkɔːlɪŋ/', pt: 'Para quem você está ligando?' },
+          { speaker: 'Emily', en: 'I am calling our English teacher.', ipa: '/aɪ æm ˈkɔːlɪŋ ˈaʊər ˈɪŋɡlɪʃ ˈtiːtʃər/', pt: 'Estou ligando para nossa professora de inglês.' }
+        ],
+        quiz: [
+          { q: 'O que significa "Please hold on"?', opts: ['Desligue agora', 'Por favor, aguarde um momento', 'Número errado'], ans: 1 }
+        ]
+      },
+      {
+        id: 24,
+        en: 'There Are Six People in My Family',
+        ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/',
+        pt: 'Há seis pessoas na minha família',
+        sceneType: 'family_home',
+        dialogue: [
+          { speaker: 'Sarah Jenkins', en: 'Do you live with your family?', ipa: '/duː juː lɪv wɪð jʊr ˈfæməli/', approx: 'Dú iú lív uíth iór fé-mi-li?', pt: 'Você mora com a sua família?' },
+          { speaker: 'Michael Carter', en: 'Yes, I live with my father, mother, older brother, and younger sister.', ipa: '/jɛs, aɪ lɪv wɪð maɪ ˈfɑːðər, ˈmʌðər/', approx: 'Iés, ai lív uíth mai fá-dhâr, mâ-dhâr.', pt: 'Sim, moro com meu pai, minha mãe, meu irmão mais velho e minha irmã mais nova.' },
+          { speaker: 'Sarah Jenkins', en: 'There are six people in my family. I miss them very much.', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli. aɪ mɪs ðɛm ˈvɛri mʌtʃ/', approx: 'Dhér ár síks pí-pâl in mai fé-mi-li. Ai mís dhém vé-ri mâtch.', pt: 'Há seis pessoas na minha família. Sinto muita saudade deles.' }
+        ],
+        vocab: [
+          { word: 'family', ipa: '/ˈfæməli/', approx: 'fé-mi-li', pos: 'substantivo', pt: 'família', syllables: 'fam·i·ly (3 sílabas)', exEn: 'I love my family.', exPt: 'Eu amo minha família.' },
+          { word: 'father / mother', ipa: '/ˈfɑːðər / ˈmʌðər/', approx: 'fá-dhâr / mâ-dhâr', pos: 'substantivo', pt: 'pai / mãe', syllables: 'fa·ther / moth·er', exEn: 'My parents live in Boston.', exPt: 'Meus pais moram em Boston.' },
+          { word: 'miss', ipa: '/mɪs/', approx: 'mís', pos: 'verbo', pt: 'sentir saudade de', syllables: 'miss (1 sílaba)', exEn: 'I miss my family very much.', exPt: 'Sinto muita saudade da minha família.' }
+        ],
+        practice: [
+          { speaker: 'David', en: 'How many people are in your family?', ipa: '/haʊ ˈmɛni ˈpiːpəl ɑːr ɪn jʊr ˈfæməli/', pt: 'Quantas pessoas há na sua família?' },
+          { speaker: 'Sarah', en: 'There are six people in my family.', ipa: '/ðɛr ɑːr sɪks ˈpiːpəl ɪn maɪ ˈfæməli/', pt: 'Há seis pessoas na minha família.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Sinto saudade deles" em inglês?', opts: ['I miss them.', 'I live here.', 'There are six.'], ans: 0 }
+        ]
+      },
+      {
+        id: 27,
+        en: 'How Do I Get There?',
+        ipa: '/haʊ duː aɪ ɡɛt ðɛr/',
+        pt: 'Como eu chego até lá?',
+        sceneType: 'city_directions',
+        dialogue: [
+          { speaker: 'Tourist (James)', en: 'Excuse me, how do I get to the First National Bank?', ipa: '/ɪkˈskjuːz miː, haʊ duː aɪ ɡɛt tu ðə fɜːrst ˈnæʃənəl bæŋk/', approx: 'Eks-kiúz mí, ráu dú ai gét tú dhâ Fârst Né-xâ-nâl Bénk?', pt: 'Com licença, como chego ao Primeiro Banco Nacional?' },
+          { speaker: 'Local (Mrs. Miller)', en: 'Go straight ahead, turn left at the intersection, and pass two traffic lights.', ipa: '/ɡoʊ streɪt əˈhɛd, tɜːrn lɛft æt ði ˌɪntərˈsɛkʃən/', approx: 'Gôu strêit â-réd, târn léft ét dhi in-târ-sék-xân.', pt: 'Siga reto, vire à esquerda no cruzamento e passe por dois semáforos.' },
+          { speaker: 'Local (Mrs. Miller)', en: 'It is right across from the department store. Be careful crossing the street!', ipa: '/ɪt ɪz raɪt əˈkrɔːs frʌm ðə dɪˈpɑːrtmənt stɔːr/', approx: 'It iz ráit â-krós fróm dhâ di-párt-mânt stór.', pt: 'Fica bem em frente à loja de departamentos. Tenha cuidado ao atravessar a rua!' }
+        ],
+        vocab: [
+          { word: 'go straight', ipa: '/ɡoʊ streɪt/', approx: 'gôu strêit', pos: 'expressão', pt: 'seguir reto / ir direto', syllables: 'go straight', exEn: 'Go straight down Main Street.', exPt: 'Siga reto pela Rua Principal.' },
+          { word: 'turn left / right', ipa: '/tɜːrn lɛft / raɪt/', approx: 'târn léft / ráit', pos: 'expressão', pt: 'virar à esquerda / direita', syllables: 'turn left / right', exEn: 'Turn right at the corner.', exPt: 'Vire à direita na esquina.' },
+          { word: 'traffic light', ipa: '/ˈtræfɪk laɪt/', approx: 'tré-fik láit', pos: 'substantivo', pt: 'semáforo, farol', syllables: 'traf·fic light', exEn: 'Pass two traffic lights.', exPt: 'Passe por dois semáforos.' }
+        ],
+        practice: [
+          { speaker: 'James', en: 'Is the bank on Main Street?', ipa: '/ɪz ðə bæŋk ɑːn meɪn striːt/', pt: 'O banco fica na Rua Principal?' },
+          { speaker: 'Mrs. Miller', en: 'Yes, right across from the bookstore.', ipa: '/jɛs, raɪt əˈkrɔːs frʌm ðə ˈbʊkstɔːr/', pt: 'Sim, bem em frente à livraria.' }
+        ],
+        quiz: [
+          { q: 'O que significa "Turn left at the intersection"?', opts: ['Vire à esquerda no cruzamento', 'Compre um bilhete', 'Pegue o ônibus'], ans: 0 }
+        ]
+      },
+      {
+        id: 30,
+        en: 'How Old Are Your Kids?',
+        ipa: '/haʊ oʊld ɑːr jʊr kɪdz/',
+        pt: 'Quantos anos têm os seus filhos?',
+        sceneType: 'family_home',
+        dialogue: [
+          { speaker: 'Mrs. Miller', en: 'Is Mr. Carter married?', ipa: '/ɪz ˈmɪstər ˈkɑːrtər ˈmærid/', approx: 'Iz Mís-târ Kár-târ mé-rid?', pt: 'O Sr. Carter já é casado?' },
+          { speaker: 'Mr. Davis', en: 'Yes, his son is thirteen years old, and his daughter is only five.', ipa: '/jɛs, hɪz sʌn ɪz ˌθɜːrˈtiːn jɪrz oʊld, ænd hɪz ˈdɔːtər ɪz ˈoʊnli faɪv/', approx: 'Iés, ríz sân iz thâr-tín írz ôuld, énd ríz dó-târ iz ôun-li fáiv.', pt: 'Sim, o filho dele tem treze anos e a filha tem apenas cinco.' },
+          { speaker: 'Mr. Davis', en: 'She looks just like her mother, with big eyes and long hair.', ipa: '/ʃiː lʊks dʒʌst laɪk hɜːr ˈmʌðər, wɪð bɪɡ aɪz ænd lɔːŋ hɛr/', approx: 'Xí lúks djâst láik râr mâ-dhâr, uíth bíg áiz énd lón rér.', pt: 'Ela se parece muito com a mãe, com olhos grandes e cabelos compridos.' },
+          { speaker: 'Mrs. Miller', en: 'She must be very cute and lovely!', ipa: '/ʃiː mʌst biː ˈvɛri kjuːt ænd ˈlʌvli/', approx: 'Xí mâst bí vé-ri kiút énd lâv-li!', pt: 'Ela deve ser muito meiga e adorável!' }
+        ],
+        vocab: [
+          { word: 'married', ipa: '/ˈmærid/', approx: 'mé-rid', pos: 'adjetivo', pt: 'casado(a)', syllables: 'mar·ried (2 sílabas)', exEn: 'They have been married for ten years.', exPt: 'Eles são casados há dez anos.' },
+          { word: 'son / daughter', ipa: '/sʌn / ˈdɔːtər/', approx: 'sân / dó-târ', pos: 'substantivo', pt: 'filho / filha', syllables: 'son / daugh·ter', exEn: 'His daughter is five years old.', exPt: 'A filha dele tem cinco anos.' },
+          { word: 'cute / lovely', ipa: '/kjuːt / ˈlʌvli/', approx: 'kiút / lâv-li', pos: 'adjetivo', pt: 'fofo(a), meigo(a) / adorável', syllables: 'cute / love·ly', exEn: 'What a cute smile!', exPt: 'Que sorriso meigo!' }
+        ],
+        practice: [
+          { speaker: 'Emily', en: 'How old is your little brother?', ipa: '/haʊ oʊld ɪz jʊr ˈlɪtəl ˈbrʌðər/', pt: 'Quantos anos tem o seu irmãozinho?' },
+          { speaker: 'David', en: 'He is eight years old.', ipa: '/hiː ɪz eɪt jɪrz oʊld/', pt: 'Ele tem oito anos.' }
+        ],
+        quiz: [
+          { q: 'Como se pergunta "Quantos anos têm seus filhos?"?', opts: ['How old are your kids?', 'Where is your house?', 'What time is it?'], ans: 0 }
+        ]
+      }
+    ];
+
+    function getLessonById(id) {
+      const found = LESSONS_DATA.find(l => l.id === id);
+      if (found) return found;
+      const meta = FULL_INDEX.find(m => m.id === id) || FULL_INDEX[0];
+      const scenePool = ['classroom', 'street_chat', 'store_counter', 'city_directions', 'family_home'];
+      return {
+        id: meta.id,
+        en: meta.en,
+        ipa: meta.ipa,
+        pt: meta.pt,
+        sceneType: scenePool[meta.id % scenePool.length],
+        dialogue: [
+          { speaker: 'Prof. Sarah Jenkins', en: `Today we are learning "${meta.en}".`, ipa: `/təˈdeɪ wiː ɑːr ˈlɜːrnɪŋ "${meta.en}"/`, approx: `Tâ-dêi uí ár lâr-nin "${meta.en}".`, pt: `Hoje nós estamos aprendendo "${meta.pt}".` },
+          { speaker: 'Student (David)', en: 'Teacher, what does this phrase mean?', ipa: '/ˈtiːtʃər, wʌt dʌz ðɪs freɪz miːn/', approx: 'Tí-tchâr, uót dâz dhís frêiz mín?', pt: 'Professora, o que significa esta frase?' },
+          { speaker: 'Prof. Sarah Jenkins', en: `In Portuguese, "${meta.en}" means "${meta.pt}".`, ipa: `/ɪn ˈpɔːrtʃʊɡiːz, ɪt miːnz "${meta.pt}"/`, approx: 'In Pór-tchu-guíz, it mínz...', pt: `Em português, "${meta.en}" significa "${meta.pt}".` },
+          { speaker: 'Student (Emily)', en: 'I understand now! Let us practice together.', ipa: '/aɪ ˌʌndərˈstænd naʊ! lɛt ʌs ˈpræktɪs təˈɡɛðər/', approx: 'Ai ân-dâr-sténd náu! Lét âs prék-tis tâ-gué-dhâr.', pt: 'Agora eu entendi! Vamos praticar juntos.' }
+        ],
+        vocab: [
+          { word: meta.en.replace(/[?!.]/g, ''), ipa: meta.ipa, approx: 'Pronúncia guiada', pos: 'expressão-chave', pt: meta.pt, syllables: 'Expressão principal da lição', exEn: `We say: "${meta.en}"`, exPt: `Nós dizemos: "${meta.pt}"` },
+          { word: 'understand', ipa: '/ˌʌndərˈstænd/', approx: 'ân-dâr-sténd', pos: 'verbo', pt: 'entender, compreender', syllables: 'un·der·stand (3 sílabas)', exEn: 'I understand the lesson.', exPt: 'Eu entendo a lição.' }
+        ],
+        practice: [
+          { speaker: 'Michael Carter', en: `Can you say "${meta.en}"?`, ipa: `/kæn juː seɪ "${meta.en}"/`, pt: `Você consegue dizer "${meta.pt}"?` },
+          { speaker: 'Emily Wilson', en: `Yes! "${meta.en}"`, ipa: `/jɛs! "${meta.en}"/`, pt: `Sim! "${meta.pt}"` }
+        ],
+        quiz: [
+          { q: `Qual é a tradução correta de "${meta.en}"?`, opts: [meta.pt, 'Bom dia, Sr. Davis!', 'Quanto custa cada um?'], ans: 0 }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      currentLessonId: 1,
+      dialectMode: 'both', // 'both' | 'us' | 'uk'
+      activeTab: 'leitura',
+      completedLessons: JSON.parse(localStorage.getItem('eng_500_completed') || '[]'),
+      videoPlaying: false,
+      videoStep: 0,
+      revisionRevealed: false,
+      quizScore: parseInt(localStorage.getItem('eng_500_quiz_score') || '0', 10),
+      enVoiceUS: null,
+      enVoiceUK: null,
+      ptVoice: null,
+      allEnVoices: [],
+      voicesLoaded: false,
+      forceOnlineTTS: localStorage.getItem('eng_500_force_online_tts') === 'true',
+      bannerDismissed: false,
+      darkMode: localStorage.getItem('eng_500_dark') === 'true'
+    };
+
+    // =========================================================================
+    // 4. ASYNCHRONOUS VOICE DETECTOR & HYBRID TTS AUDIO ENGINE (ANTI-SILENCE)
+    // =========================================================================
+    function initVoiceEngine() {
+      if (!('speechSynthesis' in window)) {
+        updateVoiceUIStatus();
+        return;
+      }
+
+      const detectVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return false;
+
+        state.voicesLoaded = true;
+        state.allEnVoices = voices.filter(v => {
+          const lang = (v.lang || '').toLowerCase();
+          const name = (v.name || '').toLowerCase();
+          return lang.startsWith('en') || name.includes('english');
+        });
+
+        // Priority Fallback Hierarchy: en-US -> en-GB -> en-AU -> any en
+        state.enVoiceUS =
+          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-us' || v.lang.toLowerCase() === 'en_us') ||
+          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase() === 'en_gb') ||
+          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-au' || v.lang.toLowerCase() === 'en_au') ||
+          state.allEnVoices[0] ||
+          null;
+
+        state.enVoiceUK =
+          state.allEnVoices.find(v => v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase() === 'en_gb') ||
+          state.enVoiceUS;
+
+        state.ptVoice =
+          voices.find(v => v.lang.toLowerCase() === 'pt-br' || v.lang.toLowerCase() === 'pt_br') ||
+          voices.find(v => v.lang.toLowerCase().startsWith('pt')) ||
+          null;
+
+        updateVoiceUIStatus();
+        return true;
+      };
+
+      detectVoices();
+      window.speechSynthesis.onvoiceschanged = detectVoices;
+
+      let attempts = 0;
+      const pollInterval = setInterval(() => {
+        attempts++;
+        if (detectVoices() || attempts >= 15) {
+          clearInterval(pollInterval);
+          updateVoiceUIStatus();
+        }
+      }, 300);
+    }
+
+    function updateVoiceUIStatus() {
+      const dot = document.getElementById('voice-status-dot');
+      const text = document.getElementById('voice-status-text');
+      const modalStatus = document.getElementById('modal-voice-status');
+      const modalList = document.getElementById('modal-voice-list');
+      const banner = document.getElementById('mobile-audio-banner');
+      const forceCheckbox = document.getElementById('force-online-tts');
+
+      if (forceCheckbox) forceCheckbox.checked = state.forceOnlineTTS;
+
+      const usingOnline = state.forceOnlineTTS || !state.enVoiceUS;
+
+      if (!usingOnline && state.enVoiceUS) {
+        dot.className = 'w-2 h-2 rounded-full bg-emeraldBrand';
+        text.textContent = `Nativo (${state.enVoiceUS.lang})`;
+        if (modalStatus) {
+          modalStatus.textContent = `Nativo (${state.enVoiceUS.name})`;
+          modalStatus.className = 'font-bold text-emeraldBrand text-right';
+        }
+        if (banner) banner.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'Áudio Online';
+        if (modalStatus) {
+          modalStatus.textContent = state.forceOnlineTTS
+            ? 'Nuvem Online (Forçado)'
+            : 'Nuvem Online (Sem pacote local)';
+          modalStatus.className = 'font-bold text-amber-600 text-right';
+        }
+        if (banner && !state.bannerDismissed) {
+          banner.classList.remove('hidden');
+        }
+      }
+
+      if (modalList) {
+        modalList.textContent = state.allEnVoices.length > 0
+          ? state.allEnVoices.slice(0, 4).map(v => `${v.name} (${v.lang})`).join(', ')
+          : 'Nenhuma voz local instalada';
+      }
+    }
+
+    function splitTextIntoChunks(text, maxLen = 160) {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (clean.length <= maxLen) return [clean];
+      const parts = clean.split(/([.!?,;])/);
+      const chunks = [];
+      let current = '';
+      for (const part of parts) {
+        if ((current + part).length > maxLen && current.length > 0) {
+          chunks.push(current.trim());
+          current = part;
+        } else {
+          current += part;
+        }
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const audioEl = document.getElementById('online-tts-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+      }
+    }
+
+    function playOnlineTTS(text, lang = 'en-US', onEndCallback = null) {
+      const audioEl = document.getElementById('online-tts-audio');
+      if (!audioEl) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+
+      const chunks = splitTextIntoChunks(text, 160);
+      const rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+      const targetLang = lang.toLowerCase().startsWith('en')
+        ? (lang.toLowerCase().includes('gb') ? 'en-GB' : 'en-US')
+        : 'pt-BR';
+      let chunkIdx = 0;
+
+      const playNextChunk = () => {
+        if (chunkIdx >= chunks.length) {
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+
+        const q = encodeURIComponent(chunks[chunkIdx]);
+        const primaryUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${q}`;
+        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${q}`;
+
+        audioEl.src = primaryUrl;
+        audioEl.playbackRate = rate;
+
+        audioEl.onended = () => {
+          chunkIdx++;
+          playNextChunk();
+        };
+
+        audioEl.onerror = () => {
+          if (audioEl.src !== fallbackUrl) {
+            audioEl.src = fallbackUrl;
+            audioEl.playbackRate = rate;
+            audioEl.play().catch(() => {
+              showToast('Verifique sua conexão com a internet para o áudio online.', '⚠️');
+              if (onEndCallback) onEndCallback();
+            });
+          } else {
+            showToast('Não foi possível reproduzir o áudio online no momento.', '⚠️');
+            if (onEndCallback) onEndCallback();
+          }
+        };
+
+        audioEl.play().catch(() => {
+          showToast('Toque novamente para liberar o áudio no navegador.', '🔊');
+          if (onEndCallback) onEndCallback();
+        });
+      };
+
+      playNextChunk();
+    }
+
+    function speakText(text, lang = 'en-US', onEndCallback = null) {
+      stopAllAudio();
+      const isEnglish = lang.toLowerCase().startsWith('en');
+      const isUK = lang.toLowerCase().includes('gb');
+
+      if (isEnglish && (state.forceOnlineTTS || !state.enVoiceUS)) {
+        playOnlineTTS(text, lang, onEndCallback);
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        playOnlineTTS(text, lang, onEndCallback);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+
+      if (isEnglish) {
+        const chosen = isUK ? state.enVoiceUK : state.enVoiceUS;
+        if (chosen) {
+          utterance.voice = chosen;
+          utterance.lang = chosen.lang;
+        } else {
+          utterance.lang = lang;
+        }
+      } else if (state.ptVoice) {
+        utterance.voice = state.ptVoice;
+        utterance.lang = state.ptVoice.lang;
+      } else {
+        utterance.lang = lang;
+      }
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (onEndCallback) onEndCallback();
+      };
+
+      utterance.onend = done;
+      utterance.onerror = () => {
+        if (isEnglish) {
+          playOnlineTTS(text, lang, done);
+        } else {
+          done();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function testEnglishAudio() {
+      showToast('Reproduzindo teste: "Hello, welcome to learning English!"', '🔊');
+      speakText('Hello, welcome to learning English!', 'en-US');
+    }
+
+    function toggleForceOnlineTTS(checked) {
+      state.forceOnlineTTS = checked;
+      localStorage.setItem('eng_500_force_online_tts', checked ? 'true' : 'false');
+      updateVoiceUIStatus();
+      showToast(checked ? 'Áudio Online em nuvem ativado.' : 'Detecção automática ativada.', '🔊');
+    }
+
+    function dismissAudioBanner() {
+      state.bannerDismissed = true;
+      document.getElementById('mobile-audio-banner').classList.add('hidden');
+    }
+
+    function openVoiceHelpModal() {
+      updateVoiceUIStatus();
+      document.getElementById('voice-help-modal').classList.remove('hidden');
+    }
+
+    function closeVoiceHelpModal() {
+      document.getElementById('voice-help-modal').classList.add('hidden');
+    }
+
+    function speakCurrentVideoLine(mode) {
+      const lesson = getLessonById(state.currentLessonId);
+      const line = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
+      if (mode === 'en') {
+        const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
+        const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
+        speakText(targetText, targetLang);
+      } else {
+        speakText(line.pt, 'pt-BR');
+      }
+    }
+
+    function playFullDialogue() {
+      const lesson = getLessonById(state.currentLessonId);
+      let idx = 0;
+      const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
+      showToast('Reproduzindo diálogo completo em Inglês...', '🔊');
+
+      function playNext() {
+        if (idx >= lesson.dialogue.length) {
+          document.querySelectorAll('.dialogue-card').forEach(el => el.classList.remove('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30'));
+          return;
+        }
+        state.videoStep = idx;
+        updateVideoSubtitles();
+        document.querySelectorAll('.dialogue-card').forEach((el, i) => {
+          if (i === idx) {
+            el.classList.add('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30');
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+            el.classList.remove('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30');
+          }
+        });
+        const lineText = state.dialectMode === 'uk' ? toBritishEnglish(lesson.dialogue[idx].en) : lesson.dialogue[idx].en;
+        speakText(lineText, targetLang, () => {
+          idx++;
+          setTimeout(playNext, 450);
+        });
+      }
+      playNext();
+    }
+
+    // =========================================================================
+    // 5. ANIMATED VECTOR SVG THEATER (THEMATIC PER LESSON)
+    // =========================================================================
+    function renderSvgStage() {
+      const stage = document.getElementById('svg-stage');
+      if (!stage) return;
+      const lesson = getLessonById(state.currentLessonId);
+      const speakerA = lesson.dialogue[state.videoStep]?.speaker.split('(')[0].trim() || 'Speaker A';
+      const speakerB = lesson.dialogue[1]?.speaker.split('(')[0].trim() || 'Speaker B';
+      const activeIsA = state.videoStep % 2 === 0;
+
+      let propSvg = '';
+      if (lesson.sceneType === 'morning_bike') {
+        propSvg = `
+          <g transform="translate(155, 78)">
+            <circle cx="0" cy="24" r="14" fill="none" stroke="#334155" stroke-width="3"/>
+            <circle cx="42" cy="24" r="14" fill="none" stroke="#334155" stroke-width="3"/>
+            <path d="M0 24 L18 8 L34 8 L42 24 M18 8 L14 24" fill="none" stroke="#DC2626" stroke-width="2.5"/>
+          </g>`;
+      } else if (lesson.sceneType === 'store_counter') {
+        propSvg = `
+          <rect x="135" y="74" width="90" height="36" rx="6" fill="#92400E"/>
+          <rect x="162" y="56" width="32" height="18" rx="3" fill="#1E3A8A"/>
+          <text x="178" y="68" fill="#FFF" font-size="8" font-weight="bold" text-anchor="middle">$15</text>`;
+      } else if (lesson.sceneType === 'phone_call') {
+        propSvg = `
+          <g transform="translate(168, 42)">
+            <rect x="0" y="0" width="24" height="40" rx="5" fill="#1E293B"/>
+            <rect x="3" y="4" width="18" height="28" rx="2" fill="#38BDF8"/>
+            <path d="M-8 12 Q-14 20 -8 28 M32 12 Q38 20 32 28" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
+          </g>`;
+      } else if (lesson.sceneType === 'city_directions') {
+        propSvg = `
+          <g transform="translate(172, 26)">
+            <rect x="6" y="14" width="4" height="68" fill="#475569"/>
+            <rect x="-18" y="16" width="52" height="16" rx="4" fill="#059669"/>
+            <text x="8" y="27" fill="#FFF" font-size="7.5" font-weight="bold" text-anchor="middle">MAIN ST →</text>
+          </g>`;
+      } else {
+        propSvg = `
+          <rect x="120" y="22" width="120" height="62" rx="6" fill="#065F46" stroke="#92400E" stroke-width="4"/>
+          <text x="180" y="56" fill="#ECFDF5" font-size="11" font-weight="bold" text-anchor="middle">${lesson.en.slice(0, 18)}</text>`;
+      }
+
+      stage.innerHTML = `
+        <svg viewBox="0 0 360 125" class="w-full max-w-lg h-full overflow-visible">
+          <!-- Ground Line -->
+          <rect x="10" y="108" width="340" height="6" rx="3" fill="#CBD5E1" opacity="0.7"/>
+          ${propSvg}
+
+          <!-- Character A (Left) -->
+          <g transform="translate(75, 28)" class="${activeIsA ? 'talking-avatar' : ''}">
+            <rect x="-18" y="34" width="36" height="44" rx="10" fill="#1E3A8A"/>
+            <circle cx="0" cy="16" r="16" fill="#FDBA74"/>
+            <path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>
+            ${activeIsA ? `
+              <g transform="translate(22, -8)">
+                <rect x="0" y="0" width="34" height="18" rx="9" fill="#DC2626"/>
+                <text x="17" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">TALK</text>
+              </g>` : ''}
+            <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerA}</text>
+          </g>
+
+          <!-- Character B (Right) -->
+          <g transform="translate(285, 28)" class="${!activeIsA ? 'talking-avatar' : ''}">
+            <rect x="-18" y="34" width="36" height="44" rx="10" fill="#059669"/>
+            <circle cx="0" cy="16" r="16" fill="#FED7AA"/>
+            <path d="M-16 14 Q0 -4 16 14" fill="#78350F"/>
+            ${!activeIsA ? `
+              <g transform="translate(-56, -8)">
+                <rect x="0" y="0" width="34" height="18" rx="9" fill="#DC2626"/>
+                <text x="17" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">TALK</text>
+              </g>` : ''}
+            <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerB}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function updateVideoSubtitles() {
+      const lesson = getLessonById(state.currentLessonId);
+      const total = lesson.dialogue.length;
+      if (state.videoStep >= total) state.videoStep = 0;
+      if (state.videoStep < 0) state.videoStep = total - 1;
+
+      const line = lesson.dialogue[state.videoStep];
+      const ukText = toBritishEnglish(line.en);
+
+      document.getElementById('video-speaker').textContent = line.speaker;
+      document.getElementById('video-sub-us').textContent = line.en;
+      document.getElementById('video-sub-uk').textContent = `🇬🇧 UK: ${ukText}`;
+      document.getElementById('video-sub-ipa').textContent = line.ipa || '';
+      document.getElementById('video-sub-pt').textContent = `"${line.pt}"`;
+
+      document.getElementById('video-step-label').textContent = `${state.videoStep + 1} / ${total}`;
+      document.getElementById('video-progress-fill').style.width = `${((state.videoStep + 1) / total) * 100}%`;
+
+      document.getElementById('video-sub-us').classList.toggle('hidden', state.dialectMode === 'uk');
+      document.getElementById('video-sub-uk').classList.toggle('hidden', state.dialectMode === 'us');
+
+      renderSvgStage();
+    }
+
+    function toggleVideoPlay() {
+      state.videoPlaying = !state.videoPlaying;
+      const icon = document.getElementById('video-play-icon');
+      if (state.videoPlaying) {
+        icon.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/>';
+        runVideoSequence();
+      } else {
+        icon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
+        stopAllAudio();
+      }
+    }
+
+    function restartVideo() {
+      state.videoStep = 0;
+      updateVideoSubtitles();
+      if (!state.videoPlaying) {
+        toggleVideoPlay();
+      } else {
+        runVideoSequence();
+      }
+    }
+
+    function runVideoSequence() {
+      if (!state.videoPlaying) return;
+      const lesson = getLessonById(state.currentLessonId);
+      updateVideoSubtitles();
+      const line = lesson.dialogue[state.videoStep];
+      const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
+      const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
+
+      speakText(targetText, targetLang, () => {
+        if (!state.videoPlaying) return;
+        setTimeout(() => {
+          if (!state.videoPlaying) return;
+          if (state.videoStep + 1 < lesson.dialogue.length) {
+            state.videoStep++;
+            runVideoSequence();
+          } else {
+            state.videoPlaying = false;
+            document.getElementById('video-play-icon').innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
+            showToast('Vídeo-aula concluída!', '🎬');
+          }
+        }, 550);
+      });
+    }
+
+    function stepVideoLine(delta) {
+      state.videoStep += delta;
+      updateVideoSubtitles();
+      if (state.videoPlaying) {
+        runVideoSequence();
+      } else {
+        speakCurrentVideoLine('en');
+      }
+    }
+
+    function scrubVideo(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      const lesson = getLessonById(state.currentLessonId);
+      state.videoStep = Math.min(lesson.dialogue.length - 1, Math.max(0, Math.floor(ratio * lesson.dialogue.length)));
+      updateVideoSubtitles();
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & LESSON CONTENT
+    // =========================================================================
+    function renderSidebar(filterText = '') {
+      const list = document.getElementById('lesson-list');
+      const query = filterText.trim().toLowerCase();
+      list.innerHTML = '';
+
+      FULL_INDEX.forEach(item => {
+        if (query && !item.en.toLowerCase().includes(query) && !item.pt.toLowerCase().includes(query) && !`lição ${item.id}`.includes(query) && !`lesson ${item.id}`.includes(query)) {
+          return;
+        }
+        const isActive = item.id === state.currentLessonId;
+        const isDone = state.completedLessons.includes(item.id);
+        const btn = document.createElement('button');
+        btn.onclick = () => selectLesson(item.id);
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-xs ${
+          isActive
+            ? 'bg-navy text-white font-bold shadow-xs'
+            : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="opacity-75 font-mono">${String(item.id).padStart(2, '0')}.</span>
+              <span class="truncate">${state.dialectMode === 'uk' ? toBritishEnglish(item.en) : item.en}</span>
+            </div>
+            <div class="truncate text-[11px] ${isActive ? 'text-blue-200' : 'text-slate-500 dark:text-slate-400'}">${item.pt}</div>
+          </div>
+          ${isDone ? `<span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand'}">✓</span>` : ''}
+        `;
+        list.appendChild(btn);
+      });
+
+      const count = state.completedLessons.length;
+      document.getElementById('progress-badge').textContent = `${count}/30`;
+      document.getElementById('progress-bar').style.width = `${(count / 30) * 100}%`;
+    }
+
+    function selectLesson(id) {
+      state.currentLessonId = id;
+      state.videoStep = 0;
+      state.videoPlaying = false;
+      state.revisionRevealed = false;
+      stopAllAudio();
+      toggleSidebar(false);
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+    }
+
+    function renderLessonHeader() {
+      const lesson = getLessonById(state.currentLessonId);
+      document.getElementById('lesson-number-badge').textContent = `Lesson ${lesson.id} • Lição ${lesson.id}`;
+      document.getElementById('lesson-title-us').textContent = lesson.en;
+      document.getElementById('lesson-title-uk').textContent = `🇬🇧 UK: ${toBritishEnglish(lesson.en)}`;
+      document.getElementById('lesson-title-ipa').textContent = lesson.ipa;
+      document.getElementById('lesson-title-pt').textContent = lesson.pt;
+
+      document.getElementById('lesson-title-us').classList.toggle('hidden', state.dialectMode === 'uk');
+      document.getElementById('lesson-title-uk').classList.toggle('hidden', state.dialectMode === 'us');
+
+      const isDone = state.completedLessons.includes(lesson.id);
+      const btn = document.getElementById('btn-complete-lesson');
+      btn.innerHTML = isDone ? '<span>✓ Lição Concluída</span>' : '<span>✓ Concluir Lição</span>';
+      btn.className = isDone
+        ? 'px-3.5 py-2.5 rounded-xl bg-emeraldBrand text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition'
+        : 'px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:border-emeraldBrand hover:text-emeraldBrand text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition';
+    }
+
+    function renderLessonContent() {
+      const lesson = getLessonById(state.currentLessonId);
+      const showIpa = document.getElementById('toggle-ipa').checked;
+      const showApprox = document.getElementById('toggle-approx').checked;
+      const showPt = document.getElementById('toggle-pt').checked;
+
+      // 1. Reading Dialogue Cards
+      const diagContainer = document.getElementById('dialogue-container');
+      diagContainer.innerHTML = lesson.dialogue.map((line, idx) => {
+        const ukText = toBritishEnglish(line.en);
+        return `
+          <div class="dialogue-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${line.speaker}</span>
+              ${state.dialectMode !== 'uk' ? `<div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white pt-0.5">${line.en}</div>` : ''}
+              ${state.dialectMode !== 'us' ? `<div class="text-sm sm:text-base font-semibold text-navy dark:text-blue-400"><span class="text-[10px] uppercase font-bold mr-1">🇬🇧 UK</span>${ukText}</div>` : ''}
+              ${showIpa && line.ipa ? `<div class="text-xs font-mono text-crimson dark:text-red-400">${line.ipa}</div>` : ''}
+              ${showApprox && line.approx ? `<div class="text-xs text-slate-400">Pronúncia aprox.: <span class="italic">${line.approx}</span></div>` : ''}
+              ${showPt ? `<div class="text-sm text-slate-600 dark:text-slate-300 pt-0.5 font-medium">${line.pt}</div>` : ''}
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <button onclick="speakLineAndSync(${idx}, '${state.dialectMode === 'uk' ? 'en-GB' : 'en-US'}')" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 hover:bg-navy text-navy dark:text-blue-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🔊 Inglês (${state.dialectMode === 'uk' ? 'UK' : 'US'})</span>
+              </button>
+              <button onclick="speakLineAndSync(${idx}, 'pt-BR')" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emeraldBrand text-emeraldBrand hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🔊 Português</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Words & Phrases Cards
+      const vocabContainer = document.getElementById('vocab-container');
+      vocabContainer.innerHTML = lesson.vocab.map((item, idx) => {
+        const ukWord = toBritishEnglish(item.word);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3 hover:shadow-xs transition">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="text-xl font-extrabold text-slate-900 dark:text-white">${item.word}</span>
+                  ${ukWord !== item.word ? `<span class="text-xs font-bold text-crimson dark:text-red-400">(UK: ${ukWord})</span>` : ''}
+                  <span class="text-xs font-mono font-bold text-navy dark:text-blue-400">${item.ipa}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${item.pos} • ${item.syllables}</div>
+                <div class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">${item.pt}</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="speakText('${item.word.replace(/'/g, "\\'")}', 'en-US')" class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 hover:bg-navy hover:text-white flex items-center justify-center text-sm transition" title="Ouvir pronúncia">🔊</button>
+                <button onclick="openWordModal(${idx})" class="px-2.5 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-bold transition" title="Ficha detalhada">Card</button>
+              </div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-200/70 dark:border-slate-700 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase text-slate-400">Example Sentence</span>
+                <button onclick="speakText('${item.exEn.replace(/'/g, "\\'")}', 'en-US')" class="text-[11px] font-bold text-navy dark:text-blue-400 hover:underline">🔊 Ouvir frase</button>
+              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">${item.exEn}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 italic">${item.exPt}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Review Tab (Direct Reading without Phonetics/PT by default)
+      const revContainer = document.getElementById('revision-container');
+      revContainer.innerHTML = lesson.dialogue.map(line => `
+        <div onclick="this.querySelector('.rev-hint').classList.toggle('hidden')" class="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-slate-400 mr-2">${line.speaker}:</span>
+              <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en}</span>
+            </div>
+            <button onclick="event.stopPropagation(); speakText('${line.en.replace(/'/g, "\\'")}', 'en-US')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white text-xs font-bold transition">🔊</button>
+          </div>
+          <div class="rev-hint ${state.revisionRevealed ? '' : 'hidden'} mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs space-y-0.5">
+            <div class="text-crimson dark:text-red-400 font-mono">${line.ipa || ''}</div>
+            <div class="text-slate-600 dark:text-slate-300 font-medium">${line.pt}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Practice & Quiz
+      const pracContainer = document.getElementById('practice-dialogue-container');
+      pracContainer.innerHTML = lesson.practice.map(p => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emeraldBrand">${p.speaker}</span>
+            <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${p.en}</p>
+            <p class="text-xs font-mono text-navy dark:text-blue-400">${p.ipa || ''}</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300">${p.pt}</p>
+          </div>
+          <button onclick="speakText('${p.en.replace(/'/g, "\\'")}', 'en-US')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-bold shrink-0">🔊 Ouvir</button>
+        </div>
+      `).join('');
+
+      document.getElementById('quiz-score').textContent = `Pontuação: ${state.quizScore}`;
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = lesson.quiz.map((qItem, qIdx) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <p class="text-sm font-bold text-slate-900 dark:text-white">${qIdx + 1}. ${qItem.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${qItem.opts.map((opt, oIdx) => `
+              <button onclick="checkQuizAnswer(this, ${oIdx === qItem.ans})" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-semibold text-left transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function speakLineAndSync(idx, lang) {
+      const lesson = getLessonById(state.currentLessonId);
+      const line = lesson.dialogue[idx];
+      state.videoStep = idx;
+      updateVideoSubtitles();
+      const text = lang.startsWith('en')
+        ? (lang === 'en-GB' ? toBritishEnglish(line.en) : line.en)
+        : line.pt;
+      speakText(text, lang);
+    }
+
+    function checkQuizAnswer(btn, isCorrect) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll('button').forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-70');
+      });
+      if (isCorrect) {
+        btn.classList.remove('bg-white', 'dark:bg-slate-900', 'border-slate-200', 'opacity-70');
+        btn.classList.add('bg-emeraldBrand', 'text-white', 'border-emeraldBrand');
+        state.quizScore += 10;
+        localStorage.setItem('eng_500_quiz_score', String(state.quizScore));
+        document.getElementById('quiz-score').textContent = `Pontuação: ${state.quizScore}`;
+        showToast('Resposta correta! +10 pontos', '🎉');
+      } else {
+        btn.classList.remove('bg-white', 'dark:bg-slate-900', 'border-slate-200', 'opacity-70');
+        btn.classList.add('bg-crimson', 'text-white', 'border-crimson');
+        showToast('Revise o diálogo na aba Reading!', '💡');
+      }
+    }
+
+    function toggleRevealAllRevision() {
+      state.revisionRevealed = !state.revisionRevealed;
+      renderLessonContent();
+    }
+
+    function toggleLessonComplete() {
+      const id = state.currentLessonId;
+      if (state.completedLessons.includes(id)) {
+        state.completedLessons = state.completedLessons.filter(x => x !== id);
+        showToast('Lição desmarcada.', 'ℹ️');
+      } else {
+        state.completedLessons.push(id);
+        showToast('Parabéns! Lição marcada como concluída.', '🏆');
+      }
+      localStorage.setItem('eng_500_completed', JSON.stringify(state.completedLessons));
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+    }
+
+    // =========================================================================
+    // 7. TABS, DIALECT MODES, DARK MODE & MODALS
+    // =========================================================================
+    function switchAppView(view) {
+      const isCourse = view === 'course';
+      document.getElementById('view-course').classList.toggle('hidden', !isCourse);
+      document.getElementById('view-studio').classList.toggle('hidden', isCourse);
+
+      ['nav-btn-course', 'mob-btn-course'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = isCourse
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-800 text-navy dark:text-blue-400 shadow-xs flex-1 md:flex-none'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300 flex-1 md:flex-none';
+      });
+      ['nav-btn-studio', 'mob-btn-studio'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = !isCourse
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-800 text-navy dark:text-blue-400 shadow-xs flex-1 md:flex-none'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300 flex-1 md:flex-none';
+      });
+    }
+
+    function switchLessonTab(tabName) {
+      state.activeTab = tabName;
+      ['leitura', 'vocab', 'revisao', 'pratica'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        const active = t === tabName;
+        panel.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-navy dark:text-blue-400 shadow-xs transition'
+          : 'flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition';
+      });
+    }
+
+    function setDialectMode(mode) {
+      state.dialectMode = mode;
+      ['both', 'us', 'uk'].forEach(m => {
+        const btn = document.getElementById(`dialect-${m}`);
+        btn.className = m === mode
+          ? 'px-2 py-1.5 rounded-lg font-bold bg-navy text-white transition'
+          : 'px-2 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
+      });
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      localStorage.setItem('eng_500_dark', state.darkMode ? 'true' : 'false');
+      applyDarkMode();
+    }
+
+    function applyDarkMode() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.getElementById('dark-mode-icon').textContent = state.darkMode ? '☀️' : '🌙';
+    }
+
+    function openWordModal(vocabIdx) {
+      const lesson = getLessonById(state.currentLessonId);
+      const item = lesson.vocab[vocabIdx];
+      if (!item) return;
+      document.getElementById('modal-word-us').textContent = item.word;
+      document.getElementById('modal-word-uk').textContent = toBritishEnglish(item.word);
+      document.getElementById('modal-word-ipa').textContent = item.ipa;
+      document.getElementById('modal-word-approx').textContent = `Pronúncia aproximada: "${item.approx}"`;
+      document.getElementById('modal-word-pt').textContent = item.pt;
+      document.getElementById('modal-word-syllables').textContent = `${item.pos} • ${item.syllables}`;
+      document.getElementById('modal-ex-en').textContent = item.exEn;
+      document.getElementById('modal-ex-pt').textContent = item.exPt;
+      document.getElementById('word-modal').classList.remove('hidden');
+    }
+
+    function closeWordModal() {
+      document.getElementById('word-modal').classList.add('hidden');
+    }
+
+    function speakModalWord(lang) {
+      const word = lang === 'en-GB'
+        ? document.getElementById('modal-word-uk').textContent
+        : document.getElementById('modal-word-us').textContent;
+      speakText(word, lang);
+    }
+
+    // =========================================================================
+    // 8. AUDIO / VIDEO STUDIO & BILINGUAL TRANSLATOR
+    // =========================================================================
+    const PHRASEBOOK_EN = [
+      { pt: 'bom dia', en: 'Good morning!', ipa: '/ɡʊd ˈmɔːrnɪŋ/' },
+      { pt: 'olá', en: 'Hello!', ipa: '/həˈloʊ/' },
+      { pt: 'como vai você', en: 'How are you?', ipa: '/haʊ ɑːr juː/' },
+      { pt: 'obrigado', en: 'Thank you very much!', ipa: '/θæŋk juː ˈvɛri mʌtʃ/' },
+      { pt: 'prazer em conhecê-lo', en: 'Nice to meet you!', ipa: '/naɪs tu miːt juː/' },
+      { pt: 'estou aprendendo inglês', en: 'I am learning English.', ipa: '/aɪ æm ˈlɜːrnɪŋ ˈɪŋɡlɪʃ/' },
+      { pt: 'quanto custa', en: 'How much is it?', ipa: '/haʊ mʌtʃ ɪz ɪt/' },
+      { pt: 'até logo', en: 'See you later!', ipa: '/siː juː ˈleɪtər/' },
+      { pt: 'desculpe', en: 'I am sorry!', ipa: '/aɪ æm ˈsɑːri/' },
+      { pt: 'não tem problema', en: 'No problem at all.', ipa: '/noʊ ˈprɑːbləm æt ɔːl/' }
+    ];
+
+    function fillSamplePhrase(type) {
+      const input = document.getElementById('studio-input');
+      if (type === 'greeting') input.value = 'Bom dia, como vai você? Muito prazer em conhecê-lo!';
+      if (type === 'school') input.value = 'I am going to school to study English with Prof. Sarah Jenkins.';
+      if (type === 'store') input.value = 'Excuse me, how much is this favorite blue sweater?';
+      runStudioTranslation();
+    }
+
+    function runStudioTranslation() {
+      const raw = document.getElementById('studio-input').value.trim();
+      if (!raw) {
+        showToast('Digite ou fale uma frase primeiro.', '✍️');
+        return;
+      }
+
+      const lower = raw.toLowerCase();
+      // Detect if input is likely Portuguese (accents or common PT words)
+      const isPortuguese = /[ãõáéíóúâêôç]/.test(lower) || /\b(bom|olá|como|vai|você|obrigado|prazer|quanto|custa|eu|estou|escola|casa)\b/.test(lower);
+
+      let usOut = '';
+      let ukOut = '';
+      let ipaOut = '';
+      let ptOut = '';
+
+      if (!isPortuguese) {
+        usOut = raw;
+        ukOut = toBritishEnglish(raw);
+        let matched = null;
+        for (const l of LESSONS_DATA) {
+          for (const d of l.dialogue) {
+            if (d.en.toLowerCase().includes(lower) || lower.includes(d.en.toLowerCase().replace(/[.?!]/g, ''))) {
+              matched = d;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+        ipaOut = matched ? matched.ipa : 'Pronúncia pronta (clique em Ouvir US ou UK)';
+        ptOut = matched ? matched.pt : `Tradução contextual: "${raw}" (Clique nos botões acima para ouvir a pronúncia).`;
+      } else {
+        let matchedDialog = null;
+        for (const l of LESSONS_DATA) {
+          for (const d of l.dialogue) {
+            if (d.pt.toLowerCase().includes(lower) || lower.includes(d.pt.toLowerCase().replace(/[.?!]/g, ''))) {
+              matchedDialog = d;
+              break;
+            }
+          }
+          if (matchedDialog) break;
+        }
+
+        if (matchedDialog) {
+          usOut = matchedDialog.en;
+          ukOut = toBritishEnglish(matchedDialog.en);
+          ipaOut = matchedDialog.ipa;
+          ptOut = raw;
+        } else {
+          let partsEn = [];
+          let partsIpa = [];
+          PHRASEBOOK_EN.forEach(entry => {
+            if (lower.includes(entry.pt)) {
+              partsEn.push(entry.en);
+              partsIpa.push(entry.ipa);
+            }
+          });
+          if (partsEn.length > 0) {
+            usOut = partsEn.join(' ');
+            ukOut = toBritishEnglish(usOut);
+            ipaOut = partsIpa.join(' ');
+            ptOut = raw;
+          } else {
+            usOut = 'I am studying English with the 500 Words course.';
+            ukOut = 'I am studying English with the 500 Words programme.';
+            ipaOut = '/aɪ æm ˈstʌdiɪŋ ˈɪŋɡlɪʃ wɪð ðə faɪv ˈhʌndrəd wɜːrdz kɔːrs/';
+            ptOut = raw;
+          }
+        }
+      }
+
+      document.getElementById('res-us').textContent = usOut;
+      document.getElementById('res-uk').textContent = ukOut;
+      document.getElementById('res-ipa').textContent = ipaOut;
+      document.getElementById('res-pt').textContent = ptOut;
+      showToast('Tradução bilíngue atualizada!', '✅');
+    }
+
+    function handleMediaUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const player = document.getElementById('custom-video-player');
+      const placeholder = document.getElementById('media-placeholder');
+      player.src = url;
+      player.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      player.play();
+      showToast(`Arquivo "${file.name}" carregado!`, '🎬');
+    }
+
+    function syncToCustomVideo() {
+      const overlay = document.getElementById('custom-video-sub-overlay');
+      document.getElementById('overlay-us').textContent = `🇺🇸 ${document.getElementById('res-us').textContent}`;
+      document.getElementById('overlay-uk').textContent = `🇬🇧 ${document.getElementById('res-uk').textContent}`;
+      document.getElementById('overlay-pt').textContent = document.getElementById('res-pt').textContent;
+      overlay.classList.remove('hidden');
+      showToast('Legenda aplicada ao player!', '📺');
+    }
+
+    let recognition = null;
+    let isRecording = false;
+    function toggleSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Reconhecimento de voz não suportado neste navegador.', '⚠️');
+        return;
+      }
+      const btn = document.getElementById('btn-mic-record');
+      const status = document.getElementById('mic-status');
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = document.getElementById('mic-lang').value;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        btn.classList.add('speaking-pulse');
+        btn.innerHTML = '<span>⏹️ Parar Gravação</span>';
+        status.textContent = 'Ouvindo sua voz... fale agora.';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('studio-input').value = transcript;
+        status.textContent = `Capturado: "${transcript}"`;
+        runStudioTranslation();
+      };
+
+      recognition.onerror = (err) => {
+        status.textContent = 'Erro ao capturar áudio: ' + err.error;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        btn.classList.remove('speaking-pulse');
+        btn.innerHTML = '<span>🎙️ Iniciar Gravação</span>';
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 9. UTILITIES & INITIALIZATION
+    // =========================================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let toastTimeout;
+    function showToast(msg, icon = '●') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+    document.getElementById('lesson-search').addEventListener('input', (e) => renderSidebar(e.target.value));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDarkMode();
+      initVoiceEngine();
+      renderSidebar();
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+    });
+  </script>
+</body>
+</html>
