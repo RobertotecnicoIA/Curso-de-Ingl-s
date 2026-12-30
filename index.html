@@ -385,9 +385,26 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900 dark:text-white text-base">🎯 Quiz de Compreensão da Lição</h3>
-              <span id="quiz-score" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand">Pontuação: 0</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-base">🎯 Quiz de Compreensão da Lição (5 Questões)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Avaliação completa: Diálogo, Tradução PT→EN, Significado EN→PT, Completar Frase e Compreensão Auditiva.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="lesson-quiz-progress" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-800">0/5 Respondidas</span>
+                <span id="quiz-score" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand border border-emerald-200 dark:border-emerald-800">Acertos: 0/5</span>
+                <button onclick="resetLessonQuiz()" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition" title="Refazer as 5 questões desta lição">
+                  ↺ Reiniciar Quiz
+                </button>
+              </div>
+            </div>
+            <!-- 5-Step Progress Indicator -->
+            <div id="quiz-step-dots" class="grid grid-cols-5 gap-2">
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>
             </div>
             <div id="quiz-container" class="space-y-4"></div>
           </div>
@@ -641,898 +658,11 @@
       videoStep: 0,
       revisionRevealed: false,
       quizScore: parseInt(localStorage.getItem('eng_500_quiz_score') || '0', 10),
+      lessonQuizState: {},
       enVoicesUS: { female: null, male: null, fallback: null },
       enVoicesUK: { female: null, male: null, fallback: null },
       ptVoices: { female: null, male: null, fallback: null },
-      allEnVoices: [],
-      voicesLoaded: false,
-      forceOnlineTTS: localStorage.getItem('eng_500_force_online_tts') === 'true',
-      bannerDismissed: false,
-      darkMode: localStorage.getItem('eng_500_dark') === 'true',
-      studioGender: 'female'
-    };
-
-    function detectSpeakerGender(speakerName, turnIndex = 0) {
-      if (!speakerName) return turnIndex % 2 === 1 ? 'female' : 'male';
-      const s = speakerName.toLowerCase();
-
-      // Explicit Female identifiers
-      const femaleMarkers = [
-        'mrs.', 'mrs ', 'ms.', 'ms ', 'miss ', 'sra.', 'senhorita',
-        'miller', 'emily', 'rachel', 'sarah', 'jenkins', 'wilson',
-        'mother', 'mom', 'mum', 'sister', 'daughter', 'girl', 'woman', 'lady',
-        '乙', 'b:'
-      ];
-      // Explicit Male identifiers
-      const maleMarkers = [
-        'mr.', 'mr ', 'sr.', 'sir ', 'davis', 'david', 'brown', 'james', 'taylor',
-        'michael', 'carter', 'father', 'dad', 'brother', 'son', 'boy', 'man',
-        '甲', 'a:'
-      ];
-
-      // Note: "Mrs. Davis" contains both "mrs." and "davis", so check titles first!
-      if (/\b(mrs|ms|miss|sra|senhorita|mother|mom|mum|sister|daughter|girl|woman|lady)\b/.test(s)) {
-        return 'female';
-      }
-      if (/\b(mr|sr|sir|father|dad|brother|son|boy|man)\b/.test(s)) {
-        return 'male';
-      }
-
-      for (const f of femaleMarkers) {
-        if (s.includes(f)) return 'female';
-      }
-      for (const m of maleMarkers) {
-        if (s.includes(m)) return 'male';
-      }
-
-      // Alternating A/B fallback
-      return turnIndex % 2 === 1 ? 'female' : 'male';
-    }
-
-    function classifyVoiceGender(voice) {
-      const name = (voice.name || '').toLowerCase();
-      const uri = (voice.voiceURI || '').toLowerCase();
-      const combined = `${name} ${uri}`;
-
-      const femaleKeywords = [
-        'female', 'zira', 'samantha', 'victoria', 'karen', 'moira', 'tessa',
-        'fiona', 'veena', 'hazel', 'susan', 'jenny', 'aria', 'michelle', 'ava',
-        'emma', 'olivia', 'sonia', 'libby', 'google us english', 'en-us-x-sfg',
-        'en-us-x-tpf', 'en-gb-x-gba', 'en-gb-x-gbg', 'maria', 'francisca',
-        'luciana', 'thalita', 'pt-br-x-ptd', 'pt-br-x-afs'
-      ];
-      const maleKeywords = [
-        'male', 'david', 'mark', 'george', 'daniel', 'alex', 'fred', 'tom',
-        'oliver', 'arthur', 'ryan', 'guy', 'christopher', 'eric', 'steffan',
-        'liam', 'william', 'en-us-x-iom', 'en-us-x-iol', 'en-gb-x-gbb',
-        'en-gb-x-gbd', 'google uk english male', 'antonio', 'fabio', 'pt-br-x-pte'
-      ];
-
-      if (maleKeywords.some(k => combined.includes(k))) return 'male';
-      if (femaleKeywords.some(k => combined.includes(k))) return 'female';
-      return 'unknown';
-    }
-
-    // =========================================================================
-    // 4. ASYNCHRONOUS VOICE DETECTOR & GENDER-AWARE TTS AUDIO ENGINE
-    // =========================================================================
-    function buildGenderPool(voiceList) {
-      const female = voiceList.find(v => classifyVoiceGender(v) === 'female') || null;
-      const male = voiceList.find(v => classifyVoiceGender(v) === 'male') || null;
-      const fallback = female || male || voiceList[0] || null;
-      return { female, male, fallback };
-    }
-
-    function initVoiceEngine() {
-      if (!('speechSynthesis' in window)) {
-        updateVoiceUIStatus();
-        return;
-      }
-
-      const detectVoices = () => {
-        const voices = window.speechSynthesis.getVoices();
-        if (!voices || voices.length === 0) return false;
-
-        state.voicesLoaded = true;
-        state.allEnVoices = voices.filter(v => {
-          const lang = (v.lang || '').toLowerCase();
-          const name = (v.name || '').toLowerCase();
-          return lang.startsWith('en') || name.includes('english');
-        });
-
-        const usList = state.allEnVoices.filter(v => v.lang.toLowerCase().includes('us'));
-        const ukList = state.allEnVoices.filter(v => v.lang.toLowerCase().includes('gb') || v.lang.toLowerCase().includes('uk'));
-        const anyEnList = state.allEnVoices;
-
-        const usPool = buildGenderPool(usList.length ? usList : anyEnList);
-        const ukPool = buildGenderPool(ukList.length ? ukList : anyEnList);
-
-        state.enVoicesUS = {
-          female: usPool.female || ukPool.female || usPool.fallback,
-          male: usPool.male || ukPool.male || usPool.fallback,
-          fallback: usPool.fallback
-        };
-        state.enVoicesUK = {
-          female: ukPool.female || usPool.female || ukPool.fallback,
-          male: ukPool.male || usPool.male || ukPool.fallback,
-          fallback: ukPool.fallback
-        };
-
-        const ptList = voices.filter(v => (v.lang || '').toLowerCase().startsWith('pt'));
-        const ptPool = buildGenderPool(ptList);
-        state.ptVoices = ptPool;
-
-        updateVoiceUIStatus();
-        return true;
-      };
-
-      detectVoices();
-      window.speechSynthesis.onvoiceschanged = detectVoices;
-
-      let attempts = 0;
-      const pollInterval = setInterval(() => {
-        attempts++;
-        if (detectVoices() || attempts >= 15) {
-          clearInterval(pollInterval);
-          updateVoiceUIStatus();
-        }
-      }, 300);
-    }
-
-    function selectVoiceByGender(langPrefix = 'en-US', gender = 'female') {
-      const lower = langPrefix.toLowerCase();
-      let pool = state.enVoicesUS;
-      if (lower.startsWith('pt')) {
-        pool = state.ptVoices;
-      } else if (lower.includes('gb') || lower.includes('uk')) {
-        pool = state.enVoicesUK;
-      }
-
-      const preferred = gender === 'male' ? pool.male : pool.female;
-      const chosen = preferred || pool.fallback;
-      const detectedGender = chosen ? classifyVoiceGender(chosen) : 'unknown';
-
-      // Determine if pitch shift is needed to differentiate gender on single-voice devices
-      let pitch = 1.0;
-      let rateMultiplier = 1.0;
-      if (gender === 'male' && detectedGender !== 'male') {
-        pitch = 0.80;
-        rateMultiplier = 0.96;
-      } else if (gender === 'female' && detectedGender === 'male') {
-        pitch = 1.20;
-        rateMultiplier = 1.02;
-      }
-
-      return { voice: chosen, pitch, rateMultiplier, nativeMatched: detectedGender === gender };
-    }
-
-    function updateVoiceUIStatus() {
-      const dot = document.getElementById('voice-status-dot');
-      const text = document.getElementById('voice-status-text');
-      const modalStatus = document.getElementById('modal-voice-status');
-      const modalFemale = document.getElementById('modal-female-voice');
-      const modalMale = document.getElementById('modal-male-voice');
-      const modalList = document.getElementById('modal-voice-list');
-      const banner = document.getElementById('mobile-audio-banner');
-      const forceCheckbox = document.getElementById('force-online-tts');
-
-      if (forceCheckbox) forceCheckbox.checked = state.forceOnlineTTS;
-
-      const usingOnline = state.forceOnlineTTS || !state.enVoicesUS.fallback;
-      const femSel = selectVoiceByGender('en-US', 'female');
-      const maleSel = selectVoiceByGender('en-US', 'male');
-
-      if (!usingOnline && state.enVoicesUS.fallback) {
-        dot.className = 'w-2 h-2 rounded-full bg-emeraldBrand';
-        text.textContent = `♀/♂ Ativo (${state.enVoicesUS.fallback.lang})`;
-        if (modalStatus) {
-          modalStatus.textContent = `Nativo ♀/♂ (${state.enVoicesUS.fallback.lang})`;
-          modalStatus.className = 'font-bold text-emeraldBrand text-right';
-        }
-        if (banner) banner.classList.add('hidden');
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-        text.textContent = 'Áudio Online ♀/♂';
-        if (modalStatus) {
-          modalStatus.textContent = state.forceOnlineTTS
-            ? 'Nuvem Online (Forçado)'
-            : 'Nuvem Online (Sem pacote local)';
-          modalStatus.className = 'font-bold text-amber-600 text-right';
-        }
-        if (banner && !state.bannerDismissed) {
-          banner.classList.remove('hidden');
-        }
-      }
-
-      if (modalFemale) {
-        modalFemale.textContent = femSel.voice
-          ? `${femSel.voice.name}${femSel.nativeMatched ? '' : ' (Pitch +)'}`
-          : 'Nuvem Online (♀)';
-      }
-      if (modalMale) {
-        modalMale.textContent = maleSel.voice
-          ? `${maleSel.voice.name}${maleSel.nativeMatched ? '' : ' (Pitch -)'}`
-          : 'Nuvem Online (♂)';
-      }
-
-      if (modalList) {
-        modalList.textContent = state.allEnVoices.length > 0
-          ? state.allEnVoices.slice(0, 4).map(v => `${v.name} (${v.lang})`).join(', ')
-          : 'Nenhuma voz local instalada';
-      }
-    }
-    function playOnlineTTS(text, lang = 'en-US', onEndCallback = null, gender = 'female') {
-      const audioEl = document.getElementById('online-tts-audio');
-      if (!audioEl) {
-        if (onEndCallback) onEndCallback();
-        return;
-      }
-
-      const chunks = splitTextIntoChunks(text, 160);
-      const baseRate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
-      // Slightly deeper/slower cadence for male speakers in online fallback
-      const rate = gender === 'male' ? Math.max(0.7, baseRate * 0.92) : baseRate;
-      const targetLang = lang.toLowerCase().startsWith('en')
-        ? (lang.toLowerCase().includes('gb') ? 'en-GB' : 'en-US')
-        : 'pt-BR';
-      let chunkIdx = 0;
-
-      const playNextChunk = () => {
-        if (chunkIdx >= chunks.length) {
-          if (onEndCallback) onEndCallback();
-          return;
-        }
-
-        const q = encodeURIComponent(chunks[chunkIdx]);
-        const primaryUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${q}`;
-        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${q}`;
-
-        audioEl.src = primaryUrl;
-        audioEl.playbackRate = rate;
-
-        audioEl.onended = () => {
-          chunkIdx++;
-          playNextChunk();
-        };
-
-        audioEl.onerror = () => {
-          if (audioEl.src !== fallbackUrl) {
-            audioEl.src = fallbackUrl;
-            audioEl.playbackRate = rate;
-            audioEl.play().catch(() => {
-              showToast('Verifique sua conexão com a internet para o áudio online.', '⚠️');
-              if (onEndCallback) onEndCallback();
-            });
-          } else {
-            showToast('Não foi possível reproduzir o áudio online no momento.', '⚠️');
-            if (onEndCallback) onEndCallback();
-          }
-        };
-
-        audioEl.play().catch(() => {
-          showToast('Toque novamente para liberar o áudio no navegador.', '🔊');
-          if (onEndCallback) onEndCallback();
-        });
-      };
-
-      playNextChunk();
-    }
-
-    function speakText(text, lang = 'en-US', onEndCallback = null, gender = 'female') {
-      stopAllAudio();
-      const isEnglish = lang.toLowerCase().startsWith('en');
-
-      if (isEnglish && (state.forceOnlineTTS || !state.enVoicesUS.fallback)) {
-        playOnlineTTS(text, lang, onEndCallback, gender);
-        return;
-      }
-
-      if (!('speechSynthesis' in window)) {
-        playOnlineTTS(text, lang, onEndCallback, gender);
-        return;
-      }
-
-      const selection = selectVoiceByGender(lang, gender);
-      const baseRate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = Math.min(1.5, Math.max(0.6, baseRate * selection.rateMultiplier));
-      utterance.pitch = selection.pitch;
-
-      if (selection.voice) {
-        utterance.voice = selection.voice;
-        utterance.lang = selection.voice.lang;
-      } else {
-        utterance.lang = lang;
-      }
-
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        if (onEndCallback) onEndCallback();
-      };
-
-      utterance.onend = done;
-      utterance.onerror = () => {
-        if (isEnglish) {
-          playOnlineTTS(text, lang, done, gender);
-        } else {
-          done();
-        }
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function testGenderAudio(gender) {
-      if (gender === 'male') {
-        showToast('♂ Testando Voz Masculina: "Good morning! My name is David."', '♂');
-        speakText('Good morning! My name is David Davis.', 'en-US', null, 'male');
-      } else {
-        showToast('♀ Testando Voz Feminina: "Hello! My name is Emily."', '♀');
-        speakText('Hello! My name is Emily Miller.', 'en-US', null, 'female');
-      }
-    }
-
-    function testEnglishAudio() {
-      testGenderAudio('female');
-    }
-      }
-      if (current.trim()) chunks.push(current.trim());
-      return chunks;
-    }
-
-    function stopAllAudio() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      const audioEl = document.getElementById('online-tts-audio');
-      if (audioEl) {
-        audioEl.pause();
-        audioEl.removeAttribute('src');
-      }
-    }
-
-    function playOnlineTTS(text, lang = 'en-US', onEndCallback = null) {
-      const audioEl = document.getElementById('online-tts-audio');
-      if (!audioEl) {
-        if (onEndCallback) onEndCallback();
-        return;
-      }
-
-      const chunks = splitTextIntoChunks(text, 160);
-      const rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
-      const targetLang = lang.toLowerCase().startsWith('en')
-        ? (lang.toLowerCase().includes('gb') ? 'en-GB' : 'en-US')
-        : 'pt-BR';
-      let chunkIdx = 0;
-
-      const playNextChunk = () => {
-        if (chunkIdx >= chunks.length) {
-          if (onEndCallback) onEndCallback();
-          return;
-        }
-
-        const q = encodeURIComponent(chunks[chunkIdx]);
-        const primaryUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${q}`;
-        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${q}`;
-
-        audioEl.src = primaryUrl;
-        audioEl.playbackRate = rate;
-
-        audioEl.onended = () => {
-          chunkIdx++;
-          playNextChunk();
-        };
-
-        audioEl.onerror = () => {
-          if (audioEl.src !== fallbackUrl) {
-            audioEl.src = fallbackUrl;
-            audioEl.playbackRate = rate;
-            audioEl.play().catch(() => {
-              showToast('Verifique sua conexão com a internet para o áudio online.', '⚠️');
-              if (onEndCallback) onEndCallback();
-            });
-          } else {
-            showToast('Não foi possível reproduzir o áudio online no momento.', '⚠️');
-            if (onEndCallback) onEndCallback();
-          }
-        };
-
-        audioEl.play().catch(() => {
-          showToast('Toque novamente para liberar o áudio no navegador.', '🔊');
-          if (onEndCallback) onEndCallback();
-        });
-      };
-
-      playNextChunk();
-    }
-
-    function speakText(text, lang = 'en-US', onEndCallback = null) {
-      stopAllAudio();
-      const isEnglish = lang.toLowerCase().startsWith('en');
-      const isUK = lang.toLowerCase().includes('gb');
-
-      if (isEnglish && (state.forceOnlineTTS || !state.enVoiceUS)) {
-        playOnlineTTS(text, lang, onEndCallback);
-        return;
-      }
-
-      if (!('speechSynthesis' in window)) {
-        playOnlineTTS(text, lang, onEndCallback);
-        return;
-      }
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
-
-      if (isEnglish) {
-        const chosen = isUK ? state.enVoiceUK : state.enVoiceUS;
-        if (chosen) {
-          utterance.voice = chosen;
-          utterance.lang = chosen.lang;
-        } else {
-          utterance.lang = lang;
-        }
-      } else if (state.ptVoice) {
-        utterance.voice = state.ptVoice;
-        utterance.lang = state.ptVoice.lang;
-      } else {
-        utterance.lang = lang;
-      }
-
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        if (onEndCallback) onEndCallback();
-      };
-
-      utterance.onend = done;
-      utterance.onerror = () => {
-        if (isEnglish) {
-          playOnlineTTS(text, lang, done);
-        } else {
-          done();
-        }
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function testEnglishAudio() {
-      showToast('Reproduzindo teste: "Hello, welcome to learning English!"', '🔊');
-      speakText('Hello, welcome to learning English!', 'en-US');
-    }
-
-    function toggleForceOnlineTTS(checked) {
-      state.forceOnlineTTS = checked;
-      localStorage.setItem('eng_500_force_online_tts', checked ? 'true' : 'false');
-      updateVoiceUIStatus();
-      showToast(checked ? 'Áudio Online em nuvem ativado.' : 'Detecção automática ativada.', '🔊');
-    }
-
-    function dismissAudioBanner() {
-      state.bannerDismissed = true;
-      document.getElementById('mobile-audio-banner').classList.add('hidden');
-    }
-
-    function openVoiceHelpModal() {
-      updateVoiceUIStatus();
-      document.getElementById('voice-help-modal').classList.remove('hidden');
-    }
-
-    function closeVoiceHelpModal() {
-      document.getElementById('voice-help-modal').classList.add('hidden');
-    }
-
-    function speakCurrentVideoLine(mode) {
-      const lesson = getLessonById(state.currentLessonId);
-      const line = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
-      const gender = detectSpeakerGender(line.speaker, state.videoStep);
-      if (mode === 'en') {
-        const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
-        const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
-        speakText(targetText, targetLang, null, gender);
-      } else {
-        speakText(line.pt, 'pt-BR', null, gender);
-      }
-    }
-
-    function playFullDialogue() {
-      const lesson = getLessonById(state.currentLessonId);
-      let idx = 0;
-      const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
-      showToast('Reproduzindo diálogo com vozes masculina e feminina...', '🔊');
-
-      function playNext() {
-        if (idx >= lesson.dialogue.length) {
-          document.querySelectorAll('.dialogue-card').forEach(el => el.classList.remove('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30'));
-          return;
-        }
-        state.videoStep = idx;
-        updateVideoSubtitles();
-        document.querySelectorAll('.dialogue-card').forEach((el, i) => {
-          if (i === idx) {
-            el.classList.add('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30');
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else {
-            el.classList.remove('ring-2', 'ring-navy', 'bg-blue-50/40', 'dark:bg-blue-950/30');
-          }
-        });
-        const currentLine = lesson.dialogue[idx];
-        const lineText = state.dialectMode === 'uk' ? toBritishEnglish(currentLine.en) : currentLine.en;
-        const gender = detectSpeakerGender(currentLine.speaker, idx);
-        speakText(lineText, targetLang, () => {
-          idx++;
-          setTimeout(playNext, 450);
-        }, gender);
-      }
-      playNext();
-    }
-
-    // =========================================================================
-    // 5. ANIMATED VECTOR SVG THEATER (THEMATIC PER LESSON)
-    // =========================================================================
-    function renderSvgStage() {
-      const stage = document.getElementById('svg-stage');
-      if (!stage) return;
-      const lesson = getLessonById(state.currentLessonId);
-      const currentLine = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
-      const speakerA = lesson.dialogue[0]?.speaker.split('(')[0].trim() || 'Speaker A';
-      const speakerB = lesson.dialogue[1]?.speaker.split('(')[0].trim() || 'Speaker B';
-      const genderA = detectSpeakerGender(lesson.dialogue[0]?.speaker, 0);
-      const genderB = detectSpeakerGender(lesson.dialogue[1]?.speaker, 1);
-      const activeIsA = state.videoStep % 2 === 0;
-
-      let propSvg = '';
-      if (lesson.sceneType === 'morning_bike') {
-        propSvg = `
-          <g transform="translate(155, 78)">
-            <circle cx="0" cy="24" r="14" fill="none" stroke="#334155" stroke-width="3"/>
-            <circle cx="42" cy="24" r="14" fill="none" stroke="#334155" stroke-width="3"/>
-            <path d="M0 24 L18 8 L34 8 L42 24 M18 8 L14 24" fill="none" stroke="#DC2626" stroke-width="2.5"/>
-          </g>`;
-      } else if (lesson.sceneType === 'store_counter') {
-        propSvg = `
-          <rect x="135" y="74" width="90" height="36" rx="6" fill="#92400E"/>
-          <rect x="162" y="56" width="32" height="18" rx="3" fill="#1E3A8A"/>
-          <text x="178" y="68" fill="#FFF" font-size="8" font-weight="bold" text-anchor="middle">$15</text>`;
-      } else if (lesson.sceneType === 'phone_call') {
-        propSvg = `
-          <g transform="translate(168, 42)">
-            <rect x="0" y="0" width="24" height="40" rx="5" fill="#1E293B"/>
-            <rect x="3" y="4" width="18" height="28" rx="2" fill="#38BDF8"/>
-            <path d="M-8 12 Q-14 20 -8 28 M32 12 Q38 20 32 28" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
-          </g>`;
-      } else if (lesson.sceneType === 'city_directions') {
-        propSvg = `
-          <g transform="translate(172, 26)">
-            <rect x="6" y="14" width="4" height="68" fill="#475569"/>
-            <rect x="-18" y="16" width="52" height="16" rx="4" fill="#059669"/>
-            <text x="8" y="27" fill="#FFF" font-size="7.5" font-weight="bold" text-anchor="middle">MAIN ST →</text>
-          </g>`;
-      } else {
-        propSvg = `
-          <rect x="120" y="22" width="120" height="62" rx="6" fill="#065F46" stroke="#92400E" stroke-width="4"/>
-          <text x="180" y="56" fill="#ECFDF5" font-size="11" font-weight="bold" text-anchor="middle">${lesson.en.slice(0, 18)}</text>`;
-      }
-
-      stage.innerHTML = `
-        <svg viewBox="0 0 360 125" class="w-full max-w-lg h-full overflow-visible">
-          <!-- Ground Line -->
-          <rect x="10" y="108" width="340" height="6" rx="3" fill="#CBD5E1" opacity="0.7"/>
-          ${propSvg}
-
-          <!-- Character A (Left) -->
-          <g transform="translate(75, 28)" class="${activeIsA ? 'talking-avatar' : ''}">
-            <rect x="-18" y="34" width="36" height="44" rx="10" fill="${genderA === 'female' ? '#DB2777' : '#1E3A8A'}"/>
-            <circle cx="0" cy="16" r="16" fill="#FDBA74"/>
-            ${genderA === 'female'
-              ? '<path d="M-18 16 Q0 -8 18 16 L18 30 L12 30 L12 16 Q0 6 -12 16 L-12 30 L-18 30 Z" fill="#451A03"/>'
-              : '<path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>'}
-            ${activeIsA ? `
-              <g transform="translate(22, -8)">
-                <rect x="0" y="0" width="38" height="18" rx="9" fill="#DC2626"/>
-                <text x="19" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">${genderA === 'female' ? '♀ TALK' : '♂ TALK'}</text>
-              </g>` : ''}
-            <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerA}</text>
-          </g>
-
-          <!-- Character B (Right) -->
-          <g transform="translate(285, 28)" class="${!activeIsA ? 'talking-avatar' : ''}">
-            <rect x="-18" y="34" width="36" height="44" rx="10" fill="${genderB === 'female' ? '#DB2777' : '#059669'}"/>
-            <circle cx="0" cy="16" r="16" fill="#FED7AA"/>
-            ${genderB === 'female'
-              ? '<path d="M-18 16 Q0 -8 18 16 L18 30 L12 30 L12 16 Q0 6 -12 16 L-12 30 L-18 30 Z" fill="#78350F"/>'
-              : '<path d="M-16 14 Q0 -4 16 14" fill="#1E293B"/>'}
-            ${!activeIsA ? `
-              <g transform="translate(-60, -8)">
-                <rect x="0" y="0" width="38" height="18" rx="9" fill="#DC2626"/>
-                <text x="19" y="12" fill="#FFF" font-size="8.5" font-weight="bold" text-anchor="middle">${genderB === 'female' ? '♀ TALK' : '♂ TALK'}</text>
-              </g>` : ''}
-            <text x="0" y="92" fill="#334155" font-size="8.5" font-weight="bold" text-anchor="middle">${speakerB}</text>
-          </g>
-        </svg>
-      `;
-    }
-
-    function updateVideoSubtitles() {
-      const lesson = getLessonById(state.currentLessonId);
-      const total = lesson.dialogue.length;
-      if (state.videoStep >= total) state.videoStep = 0;
-      if (state.videoStep < 0) state.videoStep = total - 1;
-
-      const line = lesson.dialogue[state.videoStep];
-      const ukText = toBritishEnglish(line.en);
-      const gender = detectSpeakerGender(line.speaker, state.videoStep);
-
-      document.getElementById('video-speaker').textContent = line.speaker;
-      const genderBadge = document.getElementById('video-gender-badge');
-      if (genderBadge) {
-        genderBadge.textContent = gender === 'female' ? '♀ Female' : '♂ Male';
-        genderBadge.className = gender === 'female'
-          ? 'inline-block px-2 py-0.5 rounded-full bg-pink-600/90 text-white text-[10px] font-bold'
-          : 'inline-block px-2 py-0.5 rounded-full bg-blue-600/90 text-white text-[10px] font-bold';
-      }
-      document.getElementById('video-sub-us').textContent = line.en;
-      document.getElementById('video-sub-uk').textContent = `🇬🇧 UK: ${ukText}`;
-      document.getElementById('video-sub-ipa').textContent = line.ipa || '';
-      document.getElementById('video-sub-pt').textContent = `"${line.pt}"`;
-
-      document.getElementById('video-step-label').textContent = `${state.videoStep + 1} / ${total}`;
-      document.getElementById('video-progress-fill').style.width = `${((state.videoStep + 1) / total) * 100}%`;
-
-      document.getElementById('video-sub-us').classList.toggle('hidden', state.dialectMode === 'uk');
-      document.getElementById('video-sub-uk').classList.toggle('hidden', state.dialectMode === 'us');
-
-      renderSvgStage();
-    }
-
-    function toggleVideoPlay() {
-      state.videoPlaying = !state.videoPlaying;
-      const icon = document.getElementById('video-play-icon');
-      if (state.videoPlaying) {
-        icon.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/>';
-        runVideoSequence();
-      } else {
-        icon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
-        stopAllAudio();
-      }
-    }
-
-    function restartVideo() {
-      state.videoStep = 0;
-      updateVideoSubtitles();
-      if (!state.videoPlaying) {
-        toggleVideoPlay();
-      } else {
-        runVideoSequence();
-      }
-    }
-
-    function runVideoSequence() {
-      if (!state.videoPlaying) return;
-      const lesson = getLessonById(state.currentLessonId);
-      updateVideoSubtitles();
-      const line = lesson.dialogue[state.videoStep];
-      const targetLang = state.dialectMode === 'uk' ? 'en-GB' : 'en-US';
-      const targetText = state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en;
-      const gender = detectSpeakerGender(line.speaker, state.videoStep);
-
-      speakText(targetText, targetLang, () => {
-        if (!state.videoPlaying) return;
-        setTimeout(() => {
-          if (!state.videoPlaying) return;
-          if (state.videoStep + 1 < lesson.dialogue.length) {
-            state.videoStep++;
-            runVideoSequence();
-          } else {
-            state.videoPlaying = false;
-            document.getElementById('video-play-icon').innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
-            showToast('Vídeo-aula concluída!', '🎬');
-          }
-        }, 550);
-      }, gender);
-    }
-        }, 550);
-      });
-    }
-
-    function stepVideoLine(delta) {
-      state.videoStep += delta;
-      updateVideoSubtitles();
-      if (state.videoPlaying) {
-        runVideoSequence();
-      } else {
-        speakCurrentVideoLine('en');
-      }
-    }
-
-    function scrubVideo(e) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = (e.clientX - rect.left) / rect.width;
-      const lesson = getLessonById(state.currentLessonId);
-      state.videoStep = Math.min(lesson.dialogue.length - 1, Math.max(0, Math.floor(ratio * lesson.dialogue.length)));
-      updateVideoSubtitles();
-    }
-
-    // =========================================================================
-    // 6. UI RENDERING & LESSON CONTENT
-    // =========================================================================
-    function renderSidebar(filterText = '') {
-      const list = document.getElementById('lesson-list');
-      const query = filterText.trim().toLowerCase();
-      list.innerHTML = '';
-
-      FULL_INDEX.forEach(item => {
-        if (query && !item.en.toLowerCase().includes(query) && !item.pt.toLowerCase().includes(query) && !`lição ${item.id}`.includes(query) && !`lesson ${item.id}`.includes(query)) {
-          return;
-        }
-        const isActive = item.id === state.currentLessonId;
-        const isDone = state.completedLessons.includes(item.id);
-        const btn = document.createElement('button');
-        btn.onclick = () => selectLesson(item.id);
-        btn.className = `w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-xs ${
-          isActive
-            ? 'bg-navy text-white font-bold shadow-xs'
-            : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
-        }`;
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="opacity-75 font-mono">${String(item.id).padStart(2, '0')}.</span>
-              <span class="truncate">${state.dialectMode === 'uk' ? toBritishEnglish(item.en) : item.en}</span>
-            </div>
-            <div class="truncate text-[11px] ${isActive ? 'text-blue-200' : 'text-slate-500 dark:text-slate-400'}">${item.pt}</div>
-          </div>
-          ${isDone ? `<span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-50 dark:bg-emerald-950 text-emeraldBrand'}">✓</span>` : ''}
-        `;
-        list.appendChild(btn);
-      });
-
-      const count = state.completedLessons.length;
-      document.getElementById('progress-badge').textContent = `${count}/30`;
-      document.getElementById('progress-bar').style.width = `${(count / 30) * 100}%`;
-    }
-
-    function selectLesson(id) {
-      state.currentLessonId = id;
-      state.videoStep = 0;
-      state.videoPlaying = false;
-      state.revisionRevealed = false;
-      stopAllAudio();
-      toggleSidebar(false);
-      renderSidebar(document.getElementById('lesson-search').value);
-      renderLessonHeader();
-      renderLessonContent();
-      updateVideoSubtitles();
-    }
-
-    function renderLessonHeader() {
-      const lesson = getLessonById(state.currentLessonId);
-      document.getElementById('lesson-number-badge').textContent = `Lesson ${lesson.id} • Lição ${lesson.id}`;
-      document.getElementById('lesson-title-us').textContent = lesson.en;
-      document.getElementById('lesson-title-uk').textContent = `🇬🇧 UK: ${toBritishEnglish(lesson.en)}`;
-      document.getElementById('lesson-title-ipa').textContent = lesson.ipa;
-      document.getElementById('lesson-title-pt').textContent = lesson.pt;
-
-      document.getElementById('lesson-title-us').classList.toggle('hidden', state.dialectMode === 'uk');
-      document.getElementById('lesson-title-uk').classList.toggle('hidden', state.dialectMode === 'us');
-
-      const isDone = state.completedLessons.includes(lesson.id);
-      const btn = document.getElementById('btn-complete-lesson');
-      btn.innerHTML = isDone ? '<span>✓ Lição Concluída</span>' : '<span>✓ Concluir Lição</span>';
-      btn.className = isDone
-        ? 'px-3.5 py-2.5 rounded-xl bg-emeraldBrand text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition'
-        : 'px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:border-emeraldBrand hover:text-emeraldBrand text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition';
-    }
-
-    function renderLessonContent() {
-      const lesson = getLessonById(state.currentLessonId);
-      const showIpa = document.getElementById('toggle-ipa').checked;
-      const showApprox = document.getElementById('toggle-approx').checked;
-      const showPt = document.getElementById('toggle-pt').checked;
-
-      // 1. Reading Dialogue Cards
-      const diagContainer = document.getElementById('dialogue-container');
-      diagContainer.innerHTML = lesson.dialogue.map((line, idx) => {
-        const ukText = toBritishEnglish(line.en);
-        const gender = detectSpeakerGender(line.speaker, idx);
-        const genderBadgeHtml = gender === 'female'
-          ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 border border-pink-200/70 dark:border-pink-800">♀ Female</span>'
-          : '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-navy dark:text-blue-300 border border-blue-200/70 dark:border-blue-800">♂ Male</span>';
-        return `
-          <div class="dialogue-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${line.speaker}</span>
-                ${genderBadgeHtml}
-              </div>
-              ${state.dialectMode !== 'uk' ? `<div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white pt-0.5">${line.en}</div>` : ''}
-              ${state.dialectMode !== 'us' ? `<div class="text-sm sm:text-base font-semibold text-navy dark:text-blue-400"><span class="text-[10px] uppercase font-bold mr-1">🇬🇧 UK</span>${ukText}</div>` : ''}
-              ${showIpa && line.ipa ? `<div class="text-xs font-mono text-crimson dark:text-red-400">${line.ipa}</div>` : ''}
-              ${showApprox && line.approx ? `<div class="text-xs text-slate-400">Pronúncia aprox.: <span class="italic">${line.approx}</span></div>` : ''}
-              ${showPt ? `<div class="text-sm text-slate-600 dark:text-slate-300 pt-0.5 font-medium">${line.pt}</div>` : ''}
-            </div>
-            <div class="flex sm:flex-col gap-2 shrink-0">
-              <button onclick="speakLineAndSync(${idx}, '${state.dialectMode === 'uk' ? 'en-GB' : 'en-US'}')" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 hover:bg-navy text-navy dark:text-blue-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <span>🔊 Inglês (${state.dialectMode === 'uk' ? 'UK' : 'US'})</span>
-              </button>
-              <button onclick="speakLineAndSync(${idx}, 'pt-BR')" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emeraldBrand text-emeraldBrand hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <span>🔊 Português</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 2. Words & Phrases Cards
-      const vocabContainer = document.getElementById('vocab-container');
-      vocabContainer.innerHTML = lesson.vocab.map((item, idx) => {
-        const ukWord = toBritishEnglish(item.word);
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3 hover:shadow-xs transition">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-xl font-extrabold text-slate-900 dark:text-white">${item.word}</span>
-                  ${ukWord !== item.word ? `<span class="text-xs font-bold text-crimson dark:text-red-400">(UK: ${ukWord})</span>` : ''}
-                  <span class="text-xs font-mono font-bold text-navy dark:text-blue-400">${item.ipa}</span>
-                </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${item.pos} • ${item.syllables}</div>
-                <div class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">${item.pt}</div>
-              </div>
-              <div class="flex gap-1.5 shrink-0">
-                <button onclick="speakText('${item.word.replace(/'/g, "\\'")}', 'en-US')" class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-navy dark:text-blue-300 hover:bg-navy hover:text-white flex items-center justify-center text-sm transition" title="Ouvir pronúncia">🔊</button>
-                <button onclick="openWordModal(${idx})" class="px-2.5 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-bold transition" title="Ficha detalhada">Card</button>
-              </div>
-            </div>
-            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-200/70 dark:border-slate-700 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase text-slate-400">Example Sentence</span>
-                <button onclick="speakText('${item.exEn.replace(/'/g, "\\'")}', 'en-US')" class="text-[11px] font-bold text-navy dark:text-blue-400 hover:underline">🔊 Ouvir frase</button>
-              </div>
-              <p class="text-sm font-bold text-slate-900 dark:text-white">${item.exEn}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-300 italic">${item.exPt}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 3. Review Tab (Direct Reading without Phonetics/PT by default)
-      const revContainer = document.getElementById('revision-container');
-      revContainer.innerHTML = lesson.dialogue.map((line, idx) => {
-        const gender = detectSpeakerGender(line.speaker, idx);
-        return `
-        <div onclick="this.querySelector('.rev-hint').classList.toggle('hidden')" class="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold ${gender === 'female' ? 'text-pink-600 dark:text-pink-400' : 'text-navy dark:text-blue-400'} mr-2">${gender === 'female' ? '♀' : '♂'} ${line.speaker}:</span>
-              <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${state.dialectMode === 'uk' ? toBritishEnglish(line.en) : line.en}</span>
-            </div>
-            <button onclick="event.stopPropagation(); speakText('${line.en.replace(/'/g, "\\'")}', 'en-US', null, '${gender}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white text-xs font-bold transition">🔊</button>
-          </div>
-          <div class="rev-hint ${state.revisionRevealed ? '' : 'hidden'} mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs space-y-0.5">
-            <div class="text-crimson dark:text-red-400 font-mono">${line.ipa || ''}</div>
-            <div class="text-slate-600 dark:text-slate-300 font-medium">${line.pt}</div>
-          </div>
-        </div>
-      `;
-      }).join('');
-
-      // 4. Practice & Quiz
-      const pracContainer = document.getElementById('practice-dialogue-container');
-      pracContainer.innerHTML = lesson.practice.map((p, idx) => {
-        const gender = detectSpeakerGender(p.speaker, idx);
-        return `
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-emeraldBrand">${p.speaker}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${gender === 'female' ? 'bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300' : 'bg-blue-100 dark:bg-blue-950 text-navy dark:text-blue-300'}">${gender === 'female' ? '♀ Female' : '♂ Male'}</span>
-            </div>
-            <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${p.en}</p>
+// ... existing code ... -->
             <p class="text-xs font-mono text-navy dark:text-blue-400">${p.ipa || ''}</p>
             <p class="text-xs text-slate-600 dark:text-slate-300">${p.pt}</p>
           </div>
@@ -1540,12 +670,321 @@
         </div>
       `;
       }).join('');
-                ${opt}
-              </button>
-            `).join('')}
+
+      renderLessonQuiz(lesson);
+    }
+
+    function buildFiveQuestionQuiz(lesson) {
+      const questions = [];
+      const fallbackVocabPool = [
+        { word: 'morning', pt: 'manhã', exEn: 'Good morning, Mr. Davis.', exPt: 'Bom dia, Sr. Davis.' },
+        { word: 'school', pt: 'escola', exEn: 'I go to school every day.', exPt: 'Eu vou para a escola todos os dias.' },
+        { word: 'teacher', pt: 'professor(a)', exEn: 'Our teacher is very kind.', exPt: 'Nosso professor é muito gentil.' },
+        { word: 'friend', pt: 'amigo(a)', exEn: 'She is my best friend.', exPt: 'Ela é minha melhor amiga.' },
+        { word: 'family', pt: 'família', exEn: 'My family lives in Boston.', exPt: 'Minha família mora em Boston.' },
+        { word: 'study', pt: 'estudar', exEn: 'We study English together.', exPt: 'Nós estudamos inglês juntos.' },
+        { word: 'book', pt: 'livro', exEn: 'This is an English book.', exPt: 'Este é um livro de inglês.' },
+        { word: 'time', pt: 'tempo / hora', exEn: 'What time is it now?', exPt: 'Que horas são agora?' }
+      ];
+
+      // Gather global pool from other lessons if available
+      const allLessons = typeof LESSONS_DATA !== 'undefined' && Array.isArray(LESSONS_DATA) ? LESSONS_DATA : [lesson];
+      const otherVocab = [];
+      allLessons.forEach(l => {
+        if (l.id !== lesson.id && Array.isArray(l.vocab)) {
+          l.vocab.forEach(v => otherVocab.push(v));
+        }
+      });
+      const distractorVocab = otherVocab.length >= 6 ? otherVocab : fallbackVocabPool;
+
+      const deterministicShuffle = (arr, seed) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = (seed * (i + 3) + i * 7) % (i + 1);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const pickDistinct = (pool, excludeVal, count, seed, selector) => {
+        const filtered = pool.filter(x => selector(x).toLowerCase() !== excludeVal.toLowerCase());
+        const unique = [];
+        const seen = new Set([excludeVal.toLowerCase()]);
+        for (const item of deterministicShuffle(filtered, seed)) {
+          const val = selector(item);
+          if (!seen.has(val.toLowerCase())) {
+            seen.add(val.toLowerCase());
+            unique.push(item);
+            if (unique.length >= count) break;
+          }
+        }
+        return unique;
+      };
+
+      const vocabList = (lesson.vocab && lesson.vocab.length > 0) ? lesson.vocab : fallbackVocabPool;
+      const diagList = (lesson.dialogue && lesson.dialogue.length > 0) ? lesson.dialogue : [
+        { speaker: 'Mrs. Miller', en: 'Good morning, Mr. Davis.', pt: 'Bom dia, Sr. Davis.' },
+        { speaker: 'Mr. Davis', en: 'Good morning! How are you today?', pt: 'Bom dia! Como você está hoje?' }
+      ];
+
+      // Q1: Dialogue Comprehension (existing custom question or generated from dialogue)
+      if (lesson.quiz && lesson.quiz.length > 0) {
+        const baseQ = lesson.quiz[0];
+        const correctIdx = typeof baseQ.answer === 'number' ? baseQ.answer : 0;
+        const opts = baseQ.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === correctIdx,
+          speakEn: /[a-zA-Z]{3,}/.test(text) && !/[ãõáéíóúç]/.test(text) ? text : null
+        }));
+        questions.push({
+          typeBadge: '1. Compreensão do Diálogo',
+          prompt: baseQ.q,
+          explanation: baseQ.explanation || `Confira a resposta diretamente no diálogo da Lição ${lesson.id}.`,
+          options: opts
+        });
+      } else {
+        const targetLine = diagList[Math.min(1, diagList.length - 1)];
+        const wrongLines = pickDistinct(
+          diagList.length >= 4 ? diagList : [...diagList, ...fallbackVocabPool.map(v => ({ pt: v.exPt, en: v.exEn }))],
+          targetLine.pt,
+          3,
+          lesson.id + 1,
+          x => x.pt
+        );
+        const q1Opts = deterministicShuffle([
+          { text: targetLine.pt, isCorrect: true, speakEn: null },
+          ...wrongLines.map(w => ({ text: w.pt, isCorrect: false, speakEn: null }))
+        ], lesson.id + 11);
+        questions.push({
+          typeBadge: '1. Compreensão do Diálogo',
+          prompt: `O que significa a fala "${targetLine.en}" no diálogo desta lição?`,
+          audioText: targetLine.en,
+          audioGender: detectSpeakerGender(targetLine.speaker, 1),
+          explanation: `"${targetLine.en}" significa "${targetLine.pt}".`,
+          options: q1Opts
+        });
+      }
+
+      // Q2: Vocabulary Translation (PT -> EN)
+      const v1 = vocabList[0];
+      const v1Wrong = pickDistinct(distractorVocab, v1.word, 3, lesson.id + 2, x => x.word);
+      const q2Opts = deterministicShuffle([
+        { text: `${v1.word} (${v1.ipa || ''})`.trim(), isCorrect: true, speakEn: v1.word },
+        ...v1Wrong.map(w => ({ text: `${w.word} (${w.ipa || ''})`.trim(), isCorrect: false, speakEn: w.word }))
+      ], lesson.id + 22);
+      questions.push({
+        typeBadge: '2. Vocabulário (PT → EN)',
+        prompt: `Como se diz "${v1.pt}" em Inglês?`,
+        explanation: `Em inglês, "${v1.pt}" é "${v1.word}" ${v1.ipa || ''}. Exemplo: "${v1.exEn}"`,
+        options: q2Opts
+      });
+
+      // Q3: Vocabulary Meaning (EN -> PT)
+      const v2 = vocabList[Math.min(1, vocabList.length - 1)];
+      const v2Wrong = pickDistinct(distractorVocab, v2.pt, 3, lesson.id + 3, x => x.pt);
+      const q3Opts = deterministicShuffle([
+        { text: v2.pt, isCorrect: true, speakEn: null },
+        ...v2Wrong.map(w => ({ text: w.pt, isCorrect: false, speakEn: null }))
+      ], lesson.id + 33);
+      questions.push({
+        typeBadge: '3. Significado (EN → PT)',
+        prompt: `Qual é a tradução correta da palavra "${v2.word}" ${v2.ipa || ''}?`,
+        audioText: v2.word,
+        audioGender: 'female',
+        explanation: `"${v2.word}" traduz-se como "${v2.pt}". (${v2.exEn} = ${v2.exPt})`,
+        options: q3Opts
+      });
+
+      // Q4: Grammar / Sentence Completion
+      const v3 = vocabList[Math.min(2, vocabList.length - 1)];
+      const cleanWord = v3.word.split('/')[0].split('(')[0].trim();
+      const escapedWord = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escapedWord}\\b`, 'i');
+      let blankSentence = v3.exEn;
+      if (regex.test(v3.exEn)) {
+        blankSentence = v3.exEn.replace(regex, '________');
+      } else {
+        const words = v3.exEn.split(' ');
+        const targetIdx = words.length > 2 ? words.length - 2 : 0;
+        const removed = words[targetIdx].replace(/[.,!?]/g, '');
+        words[targetIdx] = '________';
+        blankSentence = words.join(' ');
+      }
+      const actualAnswer = regex.test(v3.exEn)
+        ? (v3.exEn.match(regex)?.[0] || cleanWord)
+        : (v3.exEn.split(' ')[v3.exEn.split(' ').length > 2 ? v3.exEn.split(' ').length - 2 : 0].replace(/[.,!?]/g, ''));
+
+      const v3Wrong = pickDistinct(distractorVocab, actualAnswer, 3, lesson.id + 4, x => x.word.split('/')[0].trim());
+      const q4Opts = deterministicShuffle([
+        { text: actualAnswer, isCorrect: true, speakEn: actualAnswer },
+        ...v3Wrong.map(w => ({ text: w.word.split('/')[0].trim(), isCorrect: false, speakEn: w.word.split('/')[0].trim() }))
+      ], lesson.id + 44);
+      questions.push({
+        typeBadge: '4. Completar Frase (Gramática)',
+        prompt: `Complete a lacuna: "${blankSentence}" (Dica: ${v3.exPt})`,
+        explanation: `A frase completa é: "${v3.exEn}" (${v3.exPt}).`,
+        options: q4Opts
+      });
+
+      // Q5: Listening Comprehension (Audio prompt)
+      const listenLine = diagList[diagList.length - 1];
+      const listenGender = detectSpeakerGender(listenLine.speaker, diagList.length - 1);
+      const listenWrong = pickDistinct(
+        diagList.length >= 4 ? diagList : [...diagList, ...fallbackVocabPool.map(v => ({ pt: v.exPt, en: v.exEn }))],
+        listenLine.pt,
+        3,
+        lesson.id + 5,
+        x => x.pt
+      );
+      const q5Opts = deterministicShuffle([
+        { text: `${listenLine.pt} — ("${listenLine.en}")`, isCorrect: true, speakEn: listenLine.en },
+        ...listenWrong.map(w => ({ text: w.pt, isCorrect: false, speakEn: null }))
+      ], lesson.id + 55);
+      questions.push({
+        typeBadge: '5. Compreensão Auditiva (Listening)',
+        prompt: 'Clique no botão de áudio abaixo, ouça a frase em Inglês e escolha a tradução correta:',
+        isListening: true,
+        audioText: listenLine.en,
+        audioGender: listenGender,
+        explanation: `Você ouviu: "${listenLine.en}" (${listenLine.ipa || ''}) — "${listenLine.pt}".`,
+        options: q5Opts
+      });
+
+      return questions;
+    }
+
+    function renderLessonQuiz(lesson) {
+      const quizContainer = document.getElementById('quiz-container');
+      if (!quizContainer) return;
+
+      const questions = buildFiveQuestionQuiz(lesson);
+      if (!state.lessonQuizState[lesson.id]) {
+        state.lessonQuizState[lesson.id] = { answered: {}, correctCount: 0 };
+      }
+      const qState = state.lessonQuizState[lesson.id];
+
+      updateLessonQuizHeader(lesson.id, questions.length);
+
+      quizContainer.innerHTML = questions.map((q, qIdx) => {
+        const userChoice = qState.answered[qIdx];
+        const isAnswered = userChoice !== undefined;
+        const gender = q.audioGender || 'female';
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border ${isAnswered ? (q.options[userChoice]?.isCorrect ? 'border-emerald-300 dark:border-emerald-800' : 'border-red-300 dark:border-red-800') : 'border-slate-200 dark:border-slate-700'} space-y-3 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-navy/10 dark:bg-blue-950 text-navy dark:text-blue-300">
+                ${q.typeBadge}
+              </span>
+              ${q.audioText ? `
+                <button onclick="speakText('${q.audioText.replace(/'/g, "\\'")}', 'en-US', null, '${gender}')" class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimsonDark text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                  <span>🔊 Ouvir Áudio (${gender === 'female' ? '♀' : '♂'})</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${qIdx + 1}. ${q.prompt}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.options.map((opt, oIdx) => {
+                let btnClass = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-navy text-slate-800 dark:text-slate-200';
+                if (isAnswered) {
+                  if (opt.isCorrect) {
+                    btnClass = 'bg-emeraldBrand text-white border-emeraldBrand font-bold';
+                  } else if (oIdx === userChoice) {
+                    btnClass = 'bg-crimson text-white border-crimson font-bold';
+                  } else {
+                    btnClass = 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 opacity-60 text-slate-500';
+                  }
+                }
+                const letter = ['A', 'B', 'C', 'D'][oIdx] || '•';
+                return `
+                  <div class="flex items-stretch gap-1.5">
+                    <button
+                      ${isAnswered ? 'disabled' : ''}
+                      onclick="submitLessonQuizOption(${lesson.id}, ${qIdx}, ${oIdx})"
+                      class="flex-1 text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-2 ${btnClass}">
+                      <span class="w-5 h-5 rounded-md bg-black/10 dark:bg-white/10 text-[11px] font-extrabold flex items-center justify-center shrink-0">${letter}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                    ${opt.speakEn ? `
+                      <button onclick="speakText('${opt.speakEn.replace(/'/g, "\\'")}', 'en-US')" class="px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-navy dark:text-blue-400 text-xs font-bold shrink-0" title="Ouvir pronúncia">
+                        🔊
+                      </button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${isAnswered ? `
+              <div class="p-3 rounded-xl text-xs ${q.options[userChoice]?.isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800'}">
+                <strong>${q.options[userChoice]?.isCorrect ? '✓ Correto!' : '💡 Explicação:'}</strong> ${q.explanation}
+              </div>
+            ` : ''}
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function submitLessonQuizOption(lessonId, qIdx, oIdx) {
+      const lesson = getLessonById(lessonId);
+      const questions = buildFiveQuestionQuiz(lesson);
+      if (!state.lessonQuizState[lessonId]) {
+        state.lessonQuizState[lessonId] = { answered: {}, correctCount: 0 };
+      }
+      const qState = state.lessonQuizState[lessonId];
+      if (qState.answered[qIdx] !== undefined) return;
+
+      qState.answered[qIdx] = oIdx;
+      const isCorrect = Boolean(questions[qIdx]?.options[oIdx]?.isCorrect);
+
+      if (isCorrect) {
+        qState.correctCount++;
+        state.quizScore += 10;
+        localStorage.setItem('eng_500_quiz_score', String(state.quizScore));
+        showToast('Resposta correta! +10 pontos', '🎉');
+      } else {
+        showToast('Veja a explicação abaixo da questão!', '💡');
+      }
+
+      renderLessonQuiz(lesson);
+
+      if (Object.keys(qState.answered).length === 5) {
+        showToast(`Quiz concluído! Você acertou ${qState.correctCount} de 5 questões.`, '🏆');
+      }
+    }
+
+    function updateLessonQuizHeader(lessonId, totalQuestions = 5) {
+      const qState = state.lessonQuizState[lessonId] || { answered: {}, correctCount: 0 };
+      const lesson = getLessonById(lessonId);
+      const questions = buildFiveQuestionQuiz(lesson);
+      const answeredCount = Object.keys(qState.answered).length;
+
+      const progEl = document.getElementById('lesson-quiz-progress');
+      const scoreEl = document.getElementById('quiz-score');
+      const dotsEl = document.getElementById('quiz-step-dots');
+
+      if (progEl) progEl.textContent = `${answeredCount}/${totalQuestions} Respondidas`;
+      if (scoreEl) scoreEl.textContent = `Acertos: ${qState.correctCount}/${totalQuestions} (${state.quizScore} pts)`;
+
+      if (dotsEl) {
+        dotsEl.innerHTML = Array.from({ length: totalQuestions }, (_, idx) => {
+          const choice = qState.answered[idx];
+          if (choice === undefined) {
+            return '<div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-colors"></div>';
+          }
+          const ok = questions[idx]?.options[choice]?.isCorrect;
+          return `<div class="h-2 rounded-full ${ok ? 'bg-emeraldBrand' : 'bg-crimson'} transition-colors"></div>`;
+        }).join('');
+      }
+    }
+
+    function resetLessonQuiz() {
+      const lesson = getLessonById(state.currentLessonId);
+      state.lessonQuizState[lesson.id] = { answered: {}, correctCount: 0 };
+      renderLessonQuiz(lesson);
+      showToast('Quiz de 5 questões reiniciado!', '↺');
     }
 
     function speakLineAndSync(idx, lang) {
