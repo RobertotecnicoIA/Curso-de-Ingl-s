@@ -662,15 +662,188 @@
       enVoicesUS: { female: null, male: null, fallback: null },
       enVoicesUK: { female: null, male: null, fallback: null },
       ptVoices: { female: null, male: null, fallback: null },
-// ... existing code ... -->
-            <p class="text-xs font-mono text-navy dark:text-blue-400">${p.ipa || ''}</p>
-            <p class="text-xs text-slate-600 dark:text-slate-300">${p.pt}</p>
-          </div>
-          <button onclick="speakText('${p.en.replace(/'/g, "\\'")}', 'en-US', null, '${gender}')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-navy text-xs font-bold shrink-0">🔊 Ouvir</button>
-        </div>
-      `;
-      }).join('');
+      darkMode: localStorage.getItem('eng_500_dark') === 'true',
+      studioGender: 'female',
+      voicesReady: false,
+      forceOnlineTTS: localStorage.getItem('eng_500_force_online') === 'true'
+    };
 
+    const LESSONS_DATA = [
+      { id: 1, us: 'Good Morning!', uk: 'Good Morning!', ipa: '/ɡʊd ˈmɔːrnɪŋ/', pt: 'Bom dia!', topic: 'Saudações', dialogue: [
+        { speaker: 'Mrs. Miller', en: 'Good morning, Mr. Davis.', uk: 'Good morning, Mr Davis.', ipa: '/ɡʊd ˈmɔːrnɪŋ, ˈmɪstər ˈdeɪvɪs/', pt: 'Bom dia, Sr. Davis.', gender: 'female' },
+        { speaker: 'Mr. Davis', en: 'Good morning! How are you today?', uk: 'Good morning! How are you today?', ipa: '/ɡʊd ˈmɔːrnɪŋ haʊ ɑːr ju təˈdeɪ/', pt: 'Bom dia! Como você está hoje?', gender: 'male' },
+        { speaker: 'Mrs. Miller', en: 'I am fine, thank you.', uk: 'I am fine, thank you.', ipa: '/aɪ æm faɪn θæŋk ju/', pt: 'Estou bem, obrigado.', gender: 'female' },
+        { speaker: 'Mr. Davis', en: 'And you?', uk: 'And you?', ipa: '/ænd ju/', pt: 'E você?', gender: 'male' },
+        { speaker: 'Mrs. Miller', en: 'Very well, thanks!', uk: 'Very well, thanks!', ipa: '/ˈvɛri wɛl θæŋks/', pt: 'Muito bem, obrigado!', gender: 'female' },
+        { speaker: 'Mr. Davis', en: 'Have a nice day!', uk: 'Have a nice day!', ipa: '/hæv ə naɪs deɪ/', pt: 'Tenha um bom dia!', gender: 'male' }
+      ], vocab: [
+        { word: 'morning', ipa: '/ˈmɔːrnɪŋ/', approx: 'mór-nin', pt: 'manhã', pos: 'substantivo', syllables: 'mor·ning', exEn: 'Good morning, Mr. Davis.', exPt: 'Bom dia, Sr. Davis.' },
+        { word: 'fine', ipa: '/faɪn/', approx: 'fáin', pt: 'bem', pos: 'adjetivo', syllables: 'fine', exEn: 'I am fine, thank you.', exPt: 'Estou bem, obrigado.' },
+        { word: 'today', ipa: '/təˈdeɪ/', approx: 'tâ-déi', pt: 'hoje', pos: 'advérbio', syllables: 'to·day', exEn: 'How are you today?', exPt: 'Como você está hoje?' },
+        { word: 'thanks', ipa: '/θæŋks/', approx: 'thênks', pt: 'obrigado', pos: 'interjeição', syllables: 'thanks', exEn: 'Very well, thanks!', exPt: 'Muito bem, obrigado!' }
+      ], practice: [
+        { speaker: 'Student', en: 'Hello, good morning!', pt: 'Olá, bom dia!' },
+        { speaker: 'Teacher', en: 'Good morning! How are you?', pt: 'Bom dia! Como você está?' }
+      ], quiz: [{ q: 'O que Mrs. Miller responde quando perguntam como ela está?', options: ['I am fine, thank you.', 'Good night.', 'See you tomorrow.', 'I am late.'], answer: 0, explanation: 'Mrs. Miller responde "I am fine, thank you."' }] }
+    ];
+
+    const lessonTitles = [
+      'Introductions', 'At School', 'My Family', 'Daily Routine', 'At Home', 'Food & Drinks',
+      'Shopping', 'At the Restaurant', 'Time & Dates', 'Around the City', 'Transportation',
+      'Work & Jobs', 'Health', 'Weather', 'Hobbies', 'Travel', 'Sports', 'The Weekend',
+      'Clothes', 'Nature', 'Technology', 'At the Bank', 'Directions', 'Making Plans',
+      'Feelings', 'The Internet', 'At the Doctor', 'Home Life', 'Review', 'Final Challenge'
+    ];
+
+    for (let id = 2; id <= 30; id++) {
+      const title = lessonTitles[id - 2];
+      LESSONS_DATA.push({
+        id,
+        us: title,
+        uk: title,
+        ipa: '',
+        pt: `Lição ${id}: ${title}`,
+        topic: title,
+        dialogue: [
+          { speaker: 'Mrs. Miller', en: `This is lesson ${id}.`, uk: `This is lesson ${id}.`, ipa: '', pt: `Esta é a lição ${id}.`, gender: 'female' },
+          { speaker: 'Mr. Davis', en: 'Let us practice English together.', uk: 'Let us practise English together.', ipa: '', pt: 'Vamos praticar inglês juntos.', gender: 'male' },
+          { speaker: 'Mrs. Miller', en: 'Read each sentence carefully.', uk: 'Read each sentence carefully.', ipa: '', pt: 'Leia cada frase com atenção.', gender: 'female' },
+          { speaker: 'Mr. Davis', en: 'Listen and repeat.', uk: 'Listen and repeat.', ipa: '', pt: 'Escute e repita.', gender: 'male' },
+          { speaker: 'Mrs. Miller', en: 'You can learn with practice.', uk: 'You can learn with practice.', ipa: '', pt: 'Você pode aprender com prática.', gender: 'female' },
+          { speaker: 'Mr. Davis', en: 'Good work! Let us continue.', uk: 'Good work! Let us continue.', ipa: '', pt: 'Bom trabalho! Vamos continuar.', gender: 'male' }
+        ],
+        vocab: [
+          { word: 'practice', ipa: '/ˈpræktɪs/', approx: 'prác-tis', pt: 'prática', pos: 'substantivo', syllables: 'prac·tice', exEn: 'Let us practice English together.', exPt: 'Vamos praticar inglês juntos.' },
+          { word: 'listen', ipa: '/ˈlɪsn/', approx: 'lí-sên', pt: 'escutar', pos: 'verbo', syllables: 'lis·ten', exEn: 'Listen and repeat.', exPt: 'Escute e repita.' },
+          { word: 'learn', ipa: '/lɜːrn/', approx: 'lãrn', pt: 'aprender', pos: 'verbo', syllables: 'learn', exEn: 'You can learn with practice.', exPt: 'Você pode aprender com prática.' },
+          { word: 'continue', ipa: '/kənˈtɪnjuː/', approx: 'kãn-tín-iú', pt: 'continuar', pos: 'verbo', syllables: 'con·tin·ue', exEn: 'Let us continue.', exPt: 'Vamos continuar.' }
+        ],
+        practice: [
+          { speaker: 'Student', en: `I am ready for ${title.toLowerCase()}.`, pt: `Estou pronto para ${title.toLowerCase()}.` },
+          { speaker: 'Teacher', en: 'Listen, read and repeat.', pt: 'Escute, leia e repita.' }
+        ],
+        quiz: [{ q: `Qual é o tema principal desta lição?`, options: [title, 'Cooking', 'Airplanes', 'Astronomy'], answer: 0, explanation: `O tema desta lição é ${title}.` }]
+      });
+    }
+
+    const PHRASEBOOK_EN = [
+      { pt: 'bom dia', en: 'Good morning', ipa: '/ɡʊd ˈmɔːrnɪŋ/' },
+      { pt: 'como vai você', en: 'How are you', ipa: '/haʊ ɑːr ju/' },
+      { pt: 'muito prazer', en: 'Nice to meet you', ipa: '/naɪs tə miːt ju/' },
+      { pt: 'obrigado', en: 'Thank you', ipa: '/θæŋk ju/' }
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[char]);
+    }
+
+    function toBritishEnglish(text) {
+      return String(text)
+        .replace(/\bMr\./gi, 'Mr')
+        .replace(/\bMrs\./gi, 'Mrs')
+        .replace(/\bcolor\b/gi, 'colour')
+        .replace(/\bprogram\b/gi, 'programme')
+        .replace(/\bpractice\b/gi, 'practise')
+        .replace(/\bcourse\b/gi, 'programme');
+    }
+
+    function getLessonById(id) {
+      return LESSONS_DATA.find(lesson => lesson.id === Number(id)) || LESSONS_DATA[0];
+    }
+
+    function detectSpeakerGender(speaker, index = 0) {
+      const name = String(speaker || '').toLowerCase();
+      return /mrs|miss|sarah|miller|jane|woman|girl/.test(name) ? 'female' : (/mr|michael|davis|man|boy/.test(name) ? 'male' : (index % 2 === 0 ? 'female' : 'male'));
+    }
+
+    function renderSidebar(search = '') {
+      const container = document.getElementById('lesson-list');
+      if (!container) return;
+      const term = search.trim().toLowerCase();
+      const filtered = LESSONS_DATA.filter(lesson => `${lesson.us} ${lesson.pt} ${lesson.topic}`.toLowerCase().includes(term));
+      container.innerHTML = filtered.map(lesson => `
+        <button onclick="selectLesson(${lesson.id})" class="w-full text-left px-3 py-2.5 rounded-xl ${lesson.id === state.currentLessonId ? 'bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold text-slate-400">Lesson ${lesson.id}</span>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(lesson.us)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(lesson.pt)}</p>
+            </div>
+            ${state.completedLessons.includes(lesson.id) ? '<span class="text-emeraldBrand">✓</span>' : ''}
+          </div>
+        </button>
+      `).join('');
+      const completed = state.completedLessons.length;
+      document.getElementById('progress-badge').textContent = `${completed}/30`;
+      document.getElementById('progress-bar').style.width = `${Math.round(completed / 30 * 100)}%`;
+    }
+
+    function selectLesson(id) {
+      state.currentLessonId = Number(id);
+      state.videoStep = 0;
+      state.videoPlaying = false;
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    function renderLessonHeader() {
+      const lesson = getLessonById(state.currentLessonId);
+      document.getElementById('lesson-number-badge').textContent = `Lesson ${lesson.id} • Lição ${lesson.id}`;
+      document.getElementById('lesson-title-us').textContent = lesson.us;
+      document.getElementById('lesson-title-uk').textContent = `UK: ${lesson.uk}`;
+      document.getElementById('lesson-title-ipa').textContent = lesson.ipa || '';
+      document.getElementById('lesson-title-pt').textContent = lesson.pt;
+      document.getElementById('btn-complete-lesson').innerHTML = state.completedLessons.includes(lesson.id)
+        ? '<span>✓ Concluída</span>'
+        : '<span>✓ Concluir Lição</span>';
+    }
+
+    function renderLessonContent() {
+      const lesson = getLessonById(state.currentLessonId);
+      const showIpa = document.getElementById('toggle-ipa')?.checked !== false;
+      const showApprox = document.getElementById('toggle-approx')?.checked !== false;
+      const showPt = document.getElementById('toggle-pt')?.checked !== false;
+      document.getElementById('dialogue-container').innerHTML = lesson.dialogue.map((line, idx) => `
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex gap-3">
+          <button onclick="speakLineAndSync(${idx}, 'en-US')" class="w-9 h-9 shrink-0 rounded-full ${detectSpeakerGender(line.speaker, idx) === 'female' ? 'bg-pink-600' : 'bg-navy'} text-white flex items-center justify-center">🔊</button>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-bold text-slate-500">${escapeHtml(line.speaker)}</p>
+            <p class="font-bold text-slate-900 dark:text-white">${escapeHtml(state.dialectMode === 'uk' ? line.uk : line.en)}</p>
+            ${showIpa && line.ipa ? `<p class="text-xs font-mono text-crimson">${escapeHtml(line.ipa)}</p>` : ''}
+            ${showApprox && line.approx ? `<p class="text-xs text-slate-500">${escapeHtml(line.approx)}</p>` : ''}
+            ${showPt && showPt ? `<p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(line.pt)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('vocab-container').innerHTML = lesson.vocab.map((item, idx) => `
+        <button onclick="openWordModal(${idx})" class="text-left bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 hover:border-navy transition">
+          <div class="flex justify-between gap-2">
+            <div><p class="font-bold text-slate-900 dark:text-white">${escapeHtml(item.word)}</p><p class="text-xs text-crimson font-mono">${escapeHtml(item.ipa)}</p></div>
+            <span class="text-xs text-slate-500">${escapeHtml(item.pt)}</span>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('revision-container').innerHTML = lesson.dialogue.map((line, idx) => `
+        <button onclick="document.getElementById('revision-tip-${idx}')?.classList.toggle('hidden')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+          <p class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(state.dialectMode === 'uk' ? line.uk : line.en)}</p>
+          <div id="revision-tip-${idx}" class="${state.revisionRevealed ? '' : 'hidden'} mt-1 text-xs text-slate-500">${escapeHtml(line.ipa)} — ${escapeHtml(line.pt)}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('practice-dialogue-container').innerHTML = (lesson.practice || []).map(line => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+          <p class="text-[11px] font-bold text-slate-500">${escapeHtml(line.speaker)}</p>
+          <p class="text-sm font-bold">${escapeHtml(line.en)}</p>
+          <p class="text-xs text-slate-500">${escapeHtml(line.pt)}</p>
+        </div>
+      `).join('');
+
+      renderSvgStage();
       renderLessonQuiz(lesson);
     }
 
